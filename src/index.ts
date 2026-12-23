@@ -5,16 +5,21 @@ import { neuronsLeft } from "./allowance.ts";
 import { addToLog, findTampering } from "./audit.ts";
 import type { Chat } from "./chat.ts";
 import { explainIncident } from "./explain.ts";
+import { connect, type GraphLogin } from "./graph.ts";
 import { archiveChat, chatsAbout, listChats, withCurrentStatus } from "./history.ts";
 import { identify, type Person } from "./identity.ts";
 import { languageModel } from "./llm.ts";
+import { preparePack } from "./pack.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
 import type { ActionRequest } from "./shared.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
+import { type SyncRequest, startSync } from "./sync.ts";
 import type { Window } from "./window.ts";
 
 /** Bindings and settings from wrangler.jsonc. */
-export interface Env {
+export interface Env extends GraphLogin {
+  /** Copies changes to the graph. */
+  GRAPH_SYNC: Workflow<SyncRequest>;
   /** The exported model and the recorded traffic. Not public. */
   ASSETS: Fetcher;
   /** Workers AI. */
@@ -40,18 +45,23 @@ export interface Env {
 const refuse = (error: string) => Response.json({ error }, { status: 400 });
 
 /** Answers requests to read, explain or change incidents, or returns null if the address is unknown. */
-async function incidents(request: Request, env: Env, person: Person): Promise<Response | null> {
+async function incidents(request: Request, env: Env, context: ExecutionContext, person: Person): Promise<Response | null> {
   const { pathname, searchParams } = new URL(request.url);
   const [, explained] = pathname.match(/^\/api\/incidents\/([\w-]+)\/explanation$/) ?? [];
   if (explained && request.method === "POST") {
     const explanation = await explainIncident(languageModel(env), env.DB, explained);
+    if (explanation?.written_by === "llm") context.waitUntil(startSync(env, [explained])); // it may name the attack
     return explanation && Response.json(explanation);
   }
   const [, changed, change] = pathname.match(/^\/api\/incidents\/([\w-]+)\/(actions|reject)$/) ?? [];
   if (changed && request.method === "POST") {
     try {
       const body = await request.json<ActionRequest & { proposal: string }>();
-      if (change === "actions") return Response.json(await takeAction(env.DB, changed, person, body));
+      if (change === "actions") {
+        const incident = await takeAction(env.DB, changed, person, body);
+        context.waitUntil(startSync(env, [changed]));
+        return Response.json(incident);
+      }
       await rejectProposal(env.DB, changed, person, body.proposal);
       return Response.json({ rejected: true });
     } catch (error) {
@@ -82,6 +92,9 @@ async function incidents(request: Request, env: Env, person: Person): Promise<Re
     return Response.json(evidence);
   }
   const incident = await getIncident(env.DB, id);
+  // Ready before the analyst asks the first question
+  const preparing = preparePack(env.DB, connect(env), id).catch((error) => console.error("pack not prepared:", error));
+  context.waitUntil(preparing);
   return incident && Response.json(incident);
 }
 
@@ -148,25 +161,31 @@ async function chats(request: Request, env: Env, person: Person): Promise<Respon
 }
 
 /** Finds the part of the API that answers a request. */
-function route(request: Request, env: Env, person: Person): Promise<Response | null> {
+function route(request: Request, env: Env, context: ExecutionContext, person: Person): Promise<Response | null> {
   const { pathname } = new URL(request.url);
   if (pathname.startsWith("/api/stream")) return stream(request, env);
   if (pathname.startsWith("/api/chats")) return chats(request, env, person);
-  return incidents(request, env, person);
+  return incidents(request, env, context, person);
 }
 
 export default {
   /** Routes one request. */
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
     const person = await identify(request, env);
     if (!person) return Response.json({ error: "sign in first" }, { status: 401 });
     const { pathname } = new URL(request.url);
     if (pathname === "/api/health") return Response.json({ status: "ok", environment: env.ENVIRONMENT });
     if (pathname === "/api/me") return Response.json({ name: person.name });
-    return (await route(request, env, person)) ?? Response.json({ error: "not found" }, { status: 404 });
+    return (await route(request, env, context, person)) ?? Response.json({ error: "not found" }, { status: 404 });
+  },
+
+  /** Checks the graph every night. */
+  async scheduled(_: ScheduledController, env: Env): Promise<void> {
+    if (env.NEO4J_URI) await env.GRAPH_SYNC.create({ params: {} });
   },
 } satisfies ExportedHandler<Env>;
 
 export { Chat } from "./chat.ts";
 export { Simulator } from "./simulator.ts";
+export { GraphSync } from "./sync.ts";
 export { Window } from "./window.ts";

@@ -4,11 +4,13 @@ import { DurableObject } from "cloudflare:workers";
 import { addNeurons, noteIfUsedUp } from "./allowance.ts";
 import { answer, type TextModel } from "./assistant.ts";
 import { addToLog } from "./audit.ts";
+import { connect } from "./graph.ts";
 import { saveMessage } from "./history.ts";
 import type { Person } from "./identity.ts";
 import type { Env } from "./index.ts";
 import { languageModel } from "./llm.ts";
 import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, Proposal, ToolUse } from "./shared.ts";
+import { startSync } from "./sync.ts";
 
 /** What comes along with a question. */
 export interface Situation {
@@ -84,7 +86,7 @@ export class Chat extends DurableObject<Env> {
     };
     try {
       const { messages } = await this.history();
-      const context = { now: new Date(), timeZone, chat, analyst: situation.person.name };
+      const context = { now: new Date(), timeZone, chat, analyst: situation.person.name, cypher: connect(this.env) };
       for await (const piece of answer(this.ai, this.env.DB, messages, context, openIncident)) {
         send(JSON.stringify(piece));
         if ("response" in piece) content += piece.response;
@@ -113,6 +115,7 @@ export class Chat extends DurableObject<Env> {
         console.error("answer not saved:", error),
       );
     }
+    if (openIncident) this.ctx.waitUntil(startSync(this.env, [openIncident]));
     this.answering = false;
     send("[DONE]");
     await writer.close().catch(() => undefined);

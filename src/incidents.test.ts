@@ -119,3 +119,10 @@ test("scoring a round again after its incident was closed changes nothing", asyn
   expect(await incidents()).toMatchObject([{ status: "closed" }]);
   expect((await DB.prepare("SELECT * FROM audit").all()).results).toHaveLength(1);
 });
+
+test("saving tells which incidents changed, for the graph", async () => {
+  const cleaned = cleanBatch(failedLogins(4));
+  const save = () => saveAlerts(DB, testModel, "run-1", findAlerts(testModel, cleaned, 0, 600_000), cleaned, 1_000);
+  expect(await save()).toEqual([(await incidents())[0].id]);
+  expect(await save()).toEqual([]);
+});

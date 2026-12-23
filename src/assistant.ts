@@ -1,4 +1,5 @@
 /** Answers questions with Llama, which may look things up with the read-only tools. */
+import { getPack } from "./pack.ts";
 import { type Database, readOnly } from "./queries.ts";
 import type { ChatSummary, IncidentPage, Proposal, ToolUse } from "./shared.ts";
 import { type Context, localDate, runTool, TOOLS } from "./tools.ts";
@@ -41,7 +42,8 @@ function instructions(context: Context, openIncident?: string): string {
   return [
     "You help a security analyst understand incidents that a machine-learning model found in web traffic.",
     `Today is ${localDate(context)}.`,
-    openIncident && `The analyst has incident ${openIncident} open. "This" and "it" usually mean that incident.`,
+    openIncident &&
+      `The analyst has incident ${openIncident} open. "This" and "it" usually mean that incident. The question comes with its facts, so only look up what they lack.`,
     "Use the tools for every fact about incidents, and never invent one. Call a tool once, then answer from its result.",
     "The analyst sees incident lists on screen, so do not repeat them. Give the total, say what stands out and suggest where to start, by its ID.",
     "The model only groups attacks broadly. When asked about one incident, look at its traffic and assess which named attack it may be.",
@@ -75,6 +77,14 @@ export async function* answer(
   const length = () => recent.reduce((sum, turn) => sum + turn.content.length, 0);
   while (recent.length > 1 && length() > LENGTH_SENT) recent.shift();
   while (recent[0]?.role === "assistant") recent.shift();
+  const pack = openIncident && (await getPack(view, context.cypher ?? null, openIncident));
+  const question = recent.at(-1);
+  if (pack && question) {
+    recent[recent.length - 1] = {
+      ...question,
+      content: `Background on the open incident:\n${pack}\n\nQuestion: ${question.content}`,
+    };
+  }
   const messages: object[] = [
     { role: "system", content: instructions(context, openIncident) },
     ...recent.map(({ role, content }) => ({ role, content })),

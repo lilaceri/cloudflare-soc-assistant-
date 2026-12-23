@@ -277,3 +277,6 @@ A: Move to in progress
 
 [2026-12-23 22:40] Q: What should the reset delete?
 A: Everything
+
+[2026-12-23 22:55] Q: Is the Neo4j login stored?
+A: Stored, no local copy

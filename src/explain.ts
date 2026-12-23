@@ -4,7 +4,7 @@ import { MODEL, type TextModel } from "./assistant.ts";
 import { BASE_SEVERITY } from "./detect.ts";
 import { getEvidence, getIncident } from "./queries.ts";
 import type { Evidence, Explanation, Incident } from "./shared.ts";
-import { trafficText } from "./tools.ts";
+import { trafficText } from "./traffic.ts";
 
 const INSTRUCTIONS = `You explain to a junior security analyst why a machine-learning model flagged a web client.
 Use only the facts given. Write at most four short, plain sentences without Markdown. Say what the client did and why that is unusual.

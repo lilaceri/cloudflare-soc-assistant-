@@ -49,3 +49,6 @@
 | 2026-12-23 | The reset deletes everything, including visitors' chats and the audit log | Accepted by the owner | Every demo starts the same way |
 | 2026-12-23 | A closed incident can only be reopened or given a note, and keeps its verdict when reopened | Accepted | Prevents changes to finished work by accident |
 | 2026-12-23 | After a proposal, end the answer with a fixed text instead of asking the LLM for one | Accepted | Llama sometimes claimed or rambled, and it saves about half the neurons |
+| 2026-12-23 | Keep Neo4j, with its login stored only in the live backend | Accepted by the owner | The graph can therefore only be tried on the live demo; tests use a stand-in |
+| 2026-12-23 | Rank related incidents by how rare the thing they share is | Accepted | Sharing one payload says more than sharing the home page |
+| 2026-12-23 | Prepare only the related incidents in advance, and read the rest of the pack fresh from D1 | Accepted | The graph is the slow part. Statuses stay current without rebuilding |

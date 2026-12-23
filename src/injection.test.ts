@@ -7,7 +7,8 @@ import { cleanBatch } from "./ingest.ts";
 import { fakeAi } from "./testing/ai.ts";
 import { addIncident } from "./testing/incidents.ts";
 import { INJECTIONS, injectionEvents } from "./testing/injections.ts";
-import { runTool, trafficText } from "./tools.ts";
+import { runTool } from "./tools.ts";
+import { trafficText } from "./traffic.ts";
 
 const { DB } = env as unknown as Env;
 const context = { now: new Date(), timeZone: "UTC" };

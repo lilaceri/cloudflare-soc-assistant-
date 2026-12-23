@@ -12,7 +12,8 @@ export interface IncidentFilter {
 /** The most incidents returned at once. The total is always exact. */
 export const LIST_LIMIT = 200;
 
-const SUMMARY = "id, client_ip, attack_type, suggested_type, severity, status, verdict, score, detected_at";
+/** The columns of an IncidentSummary. */
+export const SUMMARY = "id, client_ip, attack_type, suggested_type, severity, status, verdict, score, detected_at";
 
 /** Returns the newest incidents that match a filter, and exactly how many match. */
 export async function listIncidents(db: Database, filter: IncidentFilter, limit = LIST_LIMIT): Promise<IncidentPage> {

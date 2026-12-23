@@ -18,6 +18,9 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Window", "Simulator"] }, { "tag": "v2", "new_sqlite_classes": ["Chat"] }],
+  // Copies changes to Neo4j. The schedule checks the whole graph every night
+  "workflows": [{ "name": "graph-sync", "binding": "GRAPH_SYNC", "class_name": "GraphSync" }],
+  "triggers": { "crons": ["0 3 * * *"] },
   "ai": { "binding": "AI" },
   "d1_databases": [{ "binding": "DB", "database_name": "soc-assistant", "database_id": "81552213-980c-4a3f-8198-3e82f249ab24" }],
   "vars": {

@@ -7,6 +7,7 @@ import type { Env } from "./index.ts";
 import { cleanBatch, type StoredEvent } from "./ingest.ts";
 import type { Model } from "./score.ts";
 import type { WindowStatus } from "./shared.ts";
+import { startSync } from "./sync.ts";
 
 /** Traffic from the simulator, up to a point on its clock. */
 export interface Batch {
@@ -64,7 +65,8 @@ export class Window extends DurableObject<Env> {
       const rows = this.sql.exec<{ events: string }>("SELECT events FROM batches ORDER BY clock").toArray();
       const events = rows.flatMap((row) => JSON.parse(row.events) as StoredEvent[]);
       const model = await this.loadModel();
-      await saveAlerts(this.env.DB, model, run, findAlerts(model, events, scored, until), events, Date.now());
+      const changed = await saveAlerts(this.env.DB, model, run, findAlerts(model, events, scored, until), events, Date.now());
+      this.ctx.waitUntil(startSync(this.env, changed));
     } catch (error) {
       console.error("scoring failed, will retry:", error);
       delayed = true;

@@ -78,6 +78,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - Secrets are removed at ingest after the payload is measured, so stored events carry `payload`.
 - `assets/` is ignored by Git. `npm run assets` fills it from `models/` and `data/full/`, so run `generate.py` and `detector_eval.export` first. Never copy labels into it.
 - **Assistant:** `chat.ts` (one Durable Object per chat, public to all visitors; `history.ts` keeps the searchable copy in D1) → `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
+- **Graph:** `sync.ts` (the `graph-sync` Workflow, started after each change and nightly) → `graph.ts` (fixed Cypher over Aura's HTTPS API). `pack.ts` puts the open incident's facts and related incidents in front of each question. The login exists only as secrets of the live backend, so locally `connect()` returns null and D1 matching is used. `npm run graph:rebuild` rebuilds the live graph.
 - `actions.ts` holds every change that a person can make. Only `takeAction` changes an incident on someone's behalf, and only the page calls it. The LLM's `propose_action` tool stops at `draftAction`.
 - `audit.ts` is the append-only log. Save an entry with every change to an incident, and never update or delete entries.
 - `llm.ts` chooses between Llama and recorded replies (`LLM` setting). Count neurons with `allowance.ts` after every LLM call.

@@ -15,3 +15,5 @@ node_modules/
 dist/
 assets/*
 !assets/.gitkeep
+# Secrets for local development
+.dev.vars*

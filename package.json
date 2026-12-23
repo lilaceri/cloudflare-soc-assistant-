@@ -12,6 +12,7 @@
     "test": "vitest run",
     "check": "biome check . && tsc -p . && tsc -p ui",
     "deploy": "npm run check && npm test && npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --remote && wrangler deploy && wrangler --cwd ui pages deploy --branch main",
+    "graph:rebuild": "wrangler workflows trigger graph-sync '{\"rebuild\":true}'",
     "assets": "mkdir -p assets/stream assets/scenarios && cp models/detector.json assets/ && cp data/full/stream/test/*.gz assets/stream/ && cp data/full/scenarios/*.gz assets/scenarios/"
   },
   "devDependencies": {

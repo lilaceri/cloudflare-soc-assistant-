@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Added the Neo4j graph: a copy of incidents and what connects them. A Workflow copies each change, a nightly check repairs gaps, and `npm run graph:rebuild` rebuilds it (S8.1).
+- The assistant can find related incidents, say how they connect and how they were judged. If the graph gives no answer, a simpler match in D1 is used and the answer says so (S8.2).
+- When an incident is open, its reasons, evidence, decisions and related incidents go along with each question (S8.3).
 - Analysts can assign, judge, re-rate, annotate, escalate, close and reopen incidents. Each change needs a reason, and is refused if the incident changed since it was opened (S9.1).
 - The assistant can draft such a change on a card, which a person confirms or rejects. Drafts and outcomes are logged (S9.2).
 - Each incident shows its history, with a check that no entry was altered (S9.3).

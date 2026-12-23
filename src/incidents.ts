@@ -37,6 +37,7 @@ function evidenceText(alert: Alert, events: StoredEvent[], room: number): string
  * @param run - The simulation run, so that a replay does not join incidents from an earlier run.
  * @param events - The traffic that the alerts' members refer to.
  * @param now - The current time, in milliseconds since 1970.
+ * @returns The IDs of the incidents that are new or have changed.
  */
 export async function saveAlerts(
   db: D1Database,
@@ -45,8 +46,9 @@ export async function saveAlerts(
   alerts: Alert[],
   events: StoredEvent[],
   now: number,
-): Promise<void> {
-  if (!alerts.length) return;
+): Promise<string[]> {
+  const changed: string[] = [];
+  if (!alerts.length) return changed;
   const writes = [
     db
       .prepare("INSERT OR IGNORE INTO model_versions (version, threshold, evaluation, created_at) VALUES (?, ?, ?, ?)")
@@ -65,6 +67,7 @@ export async function saveAlerts(
     const id = open?.id ?? (await incidentId(run, theirs[0]));
     const last = await lastEntry(db, id);
     if (!open && last) continue; // this round was saved before, and the incident has since been closed
+    changed.push(id);
     const reasons = JSON.stringify(highest.reasons);
     /** Prepares this detection's entry in the audit log. */
     const log = (event: string, severity: Severity) => {
@@ -119,4 +122,5 @@ export async function saveAlerts(
     }
   }
   await db.batch(writes); // all or nothing
+  return changed;
 }
