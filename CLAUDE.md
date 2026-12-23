@@ -42,6 +42,7 @@ npm test                        # all TypeScript tests
 npx vitest run -t "NAME"        # one TypeScript test
 npm run build                   # build the UI into ui/dist/
 npm run check                   # Biome and type checks; npx biome check --write . fixes formatting
+npx wrangler d1 migrations apply soc-assistant --local   # update the local database; --remote for the demo
 npm run deploy                  # check, test, build and deploy to the demo environment
 npm run dev                     # local environment: UI on localhost:8788, backend on localhost:8787
 ```
@@ -72,6 +73,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - The chat page follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
 - The backend has no public address. `ENVIRONMENT` is `demo` in `wrangler.jsonc`, and `npm run dev` sets it to `local`.
 - `SIGN_IN` is `off` in `wrangler.jsonc`, so everyone is `SHARED_ANALYST`. Take the person from `identify()`, so that Access can be switched on later.
+- `migrations/` holds the D1 schema. Never edit a migration that has been pushed; add a new one. Every backend test file starts with all migrations applied to an empty database.
 - `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.
 - Keep `wrangler` at the exact version that `@cloudflare/vitest-pool-workers` depends on. A second copy costs about 300 MB, and compatibility dates must not be newer than its runtime.
 

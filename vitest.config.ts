@@ -1,4 +1,4 @@
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-workers";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -6,8 +6,13 @@ export default defineConfig({
     projects: [
       {
         // The backend runs in the same runtime as on Cloudflare
-        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
-        test: { name: "backend", include: ["src/**/*.test.ts"] },
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: "./wrangler.jsonc" },
+            miniflare: { bindings: { MIGRATIONS: await readD1Migrations("./migrations") } },
+          })),
+        ],
+        test: { name: "backend", include: ["src/**/*.test.ts"], setupFiles: ["./src/testing/database.ts"] },
       },
       { oxc: { jsx: { runtime: "automatic" } }, test: { name: "ui", include: ["ui/**/*.test.{ts,tsx}"] } },
     ],

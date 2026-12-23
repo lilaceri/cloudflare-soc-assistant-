@@ -1,10 +1,10 @@
-import { SELF } from "cloudflare:test";
+import { env as bindings, SELF } from "cloudflare:test";
 import { expect, test } from "vitest";
 import { SHARED_ANALYST } from "./identity.ts";
-import backend from "./index.ts";
+import backend, { type Env } from "./index.ts";
 
 test("while sign-in is on, a visitor who has not signed in is refused everywhere", async () => {
-  const env = { ENVIRONMENT: "demo", SIGN_IN: "access", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
+  const env = { ...(bindings as unknown as Env), SIGN_IN: "access", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
   for (const path of ["/api/health", "/api/me", "/api/unknown"]) {
     expect((await backend.fetch(new Request(`https://api.example${path}`), env)).status).toBe(401);
   }

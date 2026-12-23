@@ -4,6 +4,8 @@ import { identify } from "./identity.ts";
 
 /** Bindings and settings from wrangler.jsonc. */
 export interface Env {
+  /** The system of record. */
+  DB: D1Database;
   /** `demo`, or `local` during development. */
   ENVIRONMENT: string;
   /** `off` treats everyone as one shared analyst. Anything else requires Cloudflare Access. */
