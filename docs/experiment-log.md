@@ -7,6 +7,15 @@ Raw outputs are not stored in Git. Each entry says how to repeat it.
 - **Question:** can a Worker read and write a Neo4j Aura Free graph over HTTPS, and how fast?
 - **Database:** Aura Free in `eu-west-1`, chosen for a demo in the UK or Europe.
 - **Setup:** a throwaway Worker, deployed and then deleted along with its secrets. `npx wrangler secret bulk FILE --name WORKER` stores the credentials file that Aura provides, without showing its contents.
+- **Method:** the Worker ran in London (LHR) and called the HTTPS Query API. It wrote 67 test nodes, ran each query 30 times, then deleted the nodes.
+
+| Request | Median | Range |
+|---|---|---|
+| One-step query | 24.5 ms | 17 to 108 ms |
+| Three-step query | 24.5 ms | 17 to 59 ms |
+| Write 67 nodes and 100 links | 142 ms | 85 to 262 ms (3 runs) |
+
+- **Reading the result:** almost all the time is the network trip, so three steps cost no more than one on a graph this small. It does not show how Neo4j compares with D1; S8.4 does that.
 
 ## E6. Scoring inside a Durable Object (S1.2), 2026-12-23
 
