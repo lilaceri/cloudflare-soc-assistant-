@@ -19,7 +19,8 @@ export interface ToolResult {
 /** The longest text a tool gives the LLM, in characters. */
 export const TEXT_LIMIT = 6_000;
 
-const LISTED = 15;
+const PAGE_LIMIT = 5_000; // far above a day's incidents, and small enough to save with the answer
+const LISTED = 15; // for the LLM
 const REQUESTS = 20;
 const incidentId = {
   type: "object",
@@ -126,7 +127,7 @@ async function list(db: Database, args: Record<string, unknown>, context: Contex
   } catch (error) {
     return { text: (error as Error).message };
   }
-  const page = await listIncidents(db, { ...range, severity: severity || undefined, status: status || undefined });
+  const page = await listIncidents(db, { ...range, severity: severity || undefined, status: status || undefined }, PAGE_LIMIT);
   const rank = (level: string) => (SEVERITIES as string[]).indexOf(level);
   const most_severe_first = [...page.incidents]
     .sort((a, b) => rank(b.severity) - rank(a.severity) || b.score - a.score)

@@ -15,7 +15,7 @@ export const LIST_LIMIT = 200;
 const SUMMARY = "id, client_ip, attack_type, suggested_type, severity, status, verdict, score, detected_at";
 
 /** Returns the newest incidents that match a filter, and exactly how many match. */
-export async function listIncidents(db: Database, filter: IncidentFilter): Promise<IncidentPage> {
+export async function listIncidents(db: Database, filter: IncidentFilter, limit = LIST_LIMIT): Promise<IncidentPage> {
   const conditions = [
     ["detected_at >= ?", filter.from],
     ["detected_at < ?", filter.to],
@@ -26,7 +26,7 @@ export async function listIncidents(db: Database, filter: IncidentFilter): Promi
   const values = conditions.map(([, value]) => value);
   const [groups, list] = await db.batch([
     db.prepare(`SELECT severity, count(*) AS n FROM incidents ${where} GROUP BY severity`).bind(...values),
-    db.prepare(`SELECT ${SUMMARY} FROM incidents ${where} ORDER BY detected_at DESC, id LIMIT ${LIST_LIMIT}`).bind(...values),
+    db.prepare(`SELECT ${SUMMARY} FROM incidents ${where} ORDER BY detected_at DESC, id LIMIT ?`).bind(...values, limit),
   ]);
   const counts = Object.fromEntries(
     (groups.results as { severity: string; n: number }[]).map(({ severity, n }) => [severity, n]),

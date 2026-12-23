@@ -87,3 +87,16 @@ test("no tool changes the database", async () => {
     await run(name, { id: "test-3", status: "closed" });
   expect(await dump()).toBe(before);
 });
+
+test("a very busy day is listed in full", async () => {
+  const add = DB.prepare(
+    `INSERT INTO incidents (id, client_ip, attack_type, severity, score, threshold, model_version, reasons, detected_at, updated_at)
+     VALUES (?, '198.18.9.9', 'scanning', 'low', 1, 0, 'test-model', '[]', ?, 0)`,
+  );
+  const start = Date.parse("2026-12-20T12:00:00Z");
+  await DB.batch(Array.from({ length: 450 }, (_, i) => add.bind(`busy-${i}`, start + i)));
+  const { text, incidents } = await runTool(DB, "list_incidents", { day: "2026-12-20" }, context);
+  expect(incidents?.total).toBe(450);
+  expect(new Set(incidents?.incidents.map(({ id }) => id)).size).toBe(450);
+  expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT);
+});
