@@ -10,6 +10,9 @@ Raw outputs are not stored in Git. Each entry says how to repeat it.
 - **Tool calls:** the first round made the right call, with the right date, all five times.
 - **Weakness:** in the second round, Llama called the same tool again in three of five runs, although it already had the result.
 - **Format:** send back the call from `choices[0].message.tool_calls`. The shorter `tool_calls` list in the same reply has no ID and is refused.
+- **Neurons:** 27 to 39 per question. This matched the published price exactly: 26,668 per million input tokens and 204,805 per million output tokens. The reply reports its own neurons.
+- **Response time:** 1.1 to 3.8 s per round, without streaming.
+- **Questions a day (calculated):** at the size the HLD assumes, 8,000 input and 500 output tokens, a question uses 316 neurons. That allows 31 questions a day, or 25 plus 12 explanations of about 175 neurons each. The HLD estimate stands.
 
 ## E4. Exported detector 1.0.0, 2026-12-23
 

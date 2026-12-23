@@ -305,7 +305,7 @@ The audit log is append-only. It records each detection, model version, question
 | Llama 3.3 has a 24,000-token context | Cap tool output, summarise old turns, never send full logs |
 | Analysts confirm LLM proposals without checking | Show the evidence on the confirmation card and require a reason |
 | Llama picks the wrong tool | Six narrow tools, at most three rounds, a fixed question test set |
-| Llama 3.3 may not work on the free plan. Cloudflare does not list it among paid-only models, but does not state that it is free either | Test this first, before building anything else |
+| Llama 3.3 repeats a tool call it already has the answer to, as it did in three of five test runs | At most three rounds of tool calls |
 | LLM allowance runs out mid-demo | Show what is left, keep lists and evidence working, use saved explanations |
 | Free Workers and Workflow steps get 10 ms of CPU | Keep them thin and do heavy work in DOs; measure early |
 | LLM output may not match the requested format | Validate, retry once, then use the template |
@@ -327,7 +327,7 @@ The audit log is append-only. It records each detection, model version, question
 
 If you later build it, prove the riskiest parts first:
 
-1. **Free-plan check:** call Llama 3.3 with a tool from a Workers Free account, and note the neurons used.
+1. **Free-plan check (passed 2026-12-23):** Llama 3.3 called a tool from a Workers Free account. A question of the assumed size uses 316 neurons. See E5 in the [experiment log](docs/experiment-log.md).
 2. **Thin slice:** one injected incident goes from simulator to visible incident in under 8 s.
 3. **Detection:** report precision, recall and false positives per labelled scenario on held-out data.
 4. **LLM:** about 30 fixed questions checked against stored facts, plus injection attempts hidden in URLs and headers.
