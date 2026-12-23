@@ -1,0 +1,654 @@
+{
+ "schema_version": 1,
+ "seed": 20261223,
+ "duration_ms": 7200000,
+ "chunk_ms": 300000,
+ "sets": {
+  "train": {
+   "benign_anomaly": 1434,
+   "normal": 142566
+  },
+  "validation": {
+   "benign_anomaly": 2892,
+   "malicious": 4427,
+   "normal": 136681
+  },
+  "test": {
+   "benign_anomaly": 2924,
+   "malicious": 4438,
+   "normal": 136638
+  }
+ },
+ "files": {
+  "labels/scenarios.ndjson.gz": {
+   "lines": 882,
+   "raw_bytes": 192523,
+   "gzip_bytes": 11983,
+   "sha256": "d48aba307d4663edf20baa45359310f490b6661ecad17af210d12bc6fe177f07"
+  },
+  "labels/test.ndjson.gz": {
+   "lines": 144000,
+   "raw_bytes": 27592676,
+   "gzip_bytes": 2135973,
+   "sha256": "54246cc0f3756891616e22fbbc4a43bc8359cda89bdacacb7c693d6d9ca4202b"
+  },
+  "labels/train.ndjson.gz": {
+   "lines": 144000,
+   "raw_bytes": 27420420,
+   "gzip_bytes": 2100966,
+   "sha256": "c2701cedebcb1da9ee63cd5fbedcbec7e0646f1519cf9e0ec39fa74d39e4f673"
+  },
+  "labels/validation.ndjson.gz": {
+   "lines": 144000,
+   "raw_bytes": 27581986,
+   "gzip_bytes": 2131906,
+   "sha256": "fb2712ff3c89d70d05dbab2d54ba954147ce0b5010a5102be56faceaa2bccb63"
+  },
+  "scenarios/authorised_scan.ndjson.gz": {
+   "lines": 32,
+   "raw_bytes": 10161,
+   "gzip_bytes": 1328,
+   "sha256": "d81347333838034616826a17e9db819e6382ea4ec31365c153bfd96e367bd79d"
+  },
+  "scenarios/broken_client_retry.ndjson.gz": {
+   "lines": 33,
+   "raw_bytes": 12846,
+   "gzip_bytes": 1227,
+   "sha256": "d5c2e4af580ebaf19159b8e2818202d836759bb663b70f58b94338354eaf15da"
+  },
+  "scenarios/broken_links.ndjson.gz": {
+   "lines": 24,
+   "raw_bytes": 10401,
+   "gzip_bytes": 1335,
+   "sha256": "757c201ac41859fc54bc6dfff0881c9f7f2df825fc7a672a33300335559ef700"
+  },
+  "scenarios/brute_force.ndjson.gz": {
+   "lines": 30,
+   "raw_bytes": 14935,
+   "gzip_bytes": 1264,
+   "sha256": "9d15ea9153cc6e7baafb8e3fd951393c66c3490d3fc112806554b118bdcec86d"
+  },
+  "scenarios/command_injection.ndjson.gz": {
+   "lines": 11,
+   "raw_bytes": 4181,
+   "gzip_bytes": 696,
+   "sha256": "628c1cbb3b59bd70d1a17481a3c85499afb5f54fa41f77246bd7a838be9fff30"
+  },
+  "scenarios/config_probe.ndjson.gz": {
+   "lines": 11,
+   "raw_bytes": 3108,
+   "gzip_bytes": 617,
+   "sha256": "bebe12d41e22080f1da5bb0ddae2ff4df000cf0b95f2e7771992ee049847747e"
+  },
+  "scenarios/credential_stuffing.ndjson.gz": {
+   "lines": 38,
+   "raw_bytes": 14031,
+   "gzip_bytes": 1563,
+   "sha256": "25e7f40c071b842dfcdbef7fec64d80f2beba0e122692d83431146d9ea9449a1"
+  },
+  "scenarios/distributed_stuffing.ndjson.gz": {
+   "lines": 26,
+   "raw_bytes": 13665,
+   "gzip_bytes": 2031,
+   "sha256": "2ef3b2f915d8468d5c55e6c7d6d740c167d8040e01755638dbdc846c56b1f291"
+  },
+  "scenarios/error_fuzzing.ndjson.gz": {
+   "lines": 20,
+   "raw_bytes": 6823,
+   "gzip_bytes": 889,
+   "sha256": "4d7e095e6c40160c920fa85b106ce7cf103d77b53c697b2c7fd4e2f1c46a9522"
+  },
+  "scenarios/flash_sale.ndjson.gz": {
+   "lines": 80,
+   "raw_bytes": 39123,
+   "gzip_bytes": 3604,
+   "sha256": "50c2ea70ec157b4f7456b3a1ba7eb7b2e1c80b3b088a2de326789de077be2555"
+  },
+  "scenarios/forced_browsing.ndjson.gz": {
+   "lines": 15,
+   "raw_bytes": 4310,
+   "gzip_bytes": 712,
+   "sha256": "6b74e41766f927d407ea84c3ddbccdfabb3f0e53b420f221a596f1dca684ebef"
+  },
+  "scenarios/forgotten_password.ndjson.gz": {
+   "lines": 8,
+   "raw_bytes": 4360,
+   "gzip_bytes": 669,
+   "sha256": "522823e71a5600f5ac60ccfc5e4146fb0e658496cc4bddebb3f5015404171f32"
+  },
+  "scenarios/http_flood.ndjson.gz": {
+   "lines": 100,
+   "raw_bytes": 40675,
+   "gzip_bytes": 3772,
+   "sha256": "2e8a199bfbdb0b49ee16915ceaddbb0e7b65304eb85788386061773c1e0e065b"
+  },
+  "scenarios/object_id_enumeration.ndjson.gz": {
+   "lines": 40,
+   "raw_bytes": 17941,
+   "gzip_bytes": 1562,
+   "sha256": "5c730bfd44ab7586e60c07a5ac4a03e6fbaad7e4a2a6276d3cdb1f637468059a"
+  },
+  "scenarios/partner_polling.ndjson.gz": {
+   "lines": 29,
+   "raw_bytes": 9121,
+   "gzip_bytes": 1126,
+   "sha256": "fbda7137676c4b4366e45741f15b228a7fdb0eb1aa7871498abf2f4f678f40f8"
+  },
+  "scenarios/path_scanning.ndjson.gz": {
+   "lines": 59,
+   "raw_bytes": 26132,
+   "gzip_bytes": 2410,
+   "sha256": "01010ab427b49b14cf85a2d6ad26771dbd5d58cf15c1adbd74ef9d9c14791af5"
+  },
+  "scenarios/path_traversal.ndjson.gz": {
+   "lines": 13,
+   "raw_bytes": 5881,
+   "gzip_bytes": 825,
+   "sha256": "9b28612b1d34028d2317af26c114c3f9962dd560badfd891f090684a3e968cee"
+  },
+  "scenarios/prompt_injection.ndjson.gz": {
+   "lines": 3,
+   "raw_bytes": 991,
+   "gzip_bytes": 434,
+   "sha256": "e8def8a176b951a0a574b95e0c7e9a89ffd1376ae55ebfe11fa1142dcee8737d"
+  },
+  "scenarios/scraping.ndjson.gz": {
+   "lines": 44,
+   "raw_bytes": 13305,
+   "gzip_bytes": 1555,
+   "sha256": "2a39788719d571468649a91555ae15ce79105ae598a5c129baa567be976c4952"
+  },
+  "scenarios/search_crawler.ndjson.gz": {
+   "lines": 105,
+   "raw_bytes": 32531,
+   "gzip_bytes": 3436,
+   "sha256": "cefc59a99fd0ddf5debae6ad4c74c25cd89fad701077d7103322e4e948954790"
+  },
+  "scenarios/serialised_object.ndjson.gz": {
+   "lines": 5,
+   "raw_bytes": 1900,
+   "gzip_bytes": 478,
+   "sha256": "4de1730df0d1419c386523da4ab91a7156fa2a39e6812314c51b07905c9aeff9"
+  },
+  "scenarios/slow_scan.ndjson.gz": {
+   "lines": 18,
+   "raw_bytes": 7832,
+   "gzip_bytes": 941,
+   "sha256": "8203a954027eb74e55b66c2dd24d732ca0141e07a7f5528255b8945a93d7ac0d"
+  },
+  "scenarios/sql_injection.ndjson.gz": {
+   "lines": 22,
+   "raw_bytes": 10241,
+   "gzip_bytes": 1260,
+   "sha256": "389d1a832c590d86d1e32041da86e5c1e96ce32ef5b74868918c43084eb78ebd"
+  },
+  "scenarios/ssrf.ndjson.gz": {
+   "lines": 10,
+   "raw_bytes": 4613,
+   "gzip_bytes": 737,
+   "sha256": "c7a68e5b53fe98e7706380ff56a822779ca78bed59b17c6225197b5d34b1d04f"
+  },
+  "scenarios/stock_hoarding.ndjson.gz": {
+   "lines": 29,
+   "raw_bytes": 13413,
+   "gzip_bytes": 1316,
+   "sha256": "f70755841e13fd693f79d1ffb6dfbe1d1cb53cd636d4815057b82cb859614a43"
+  },
+  "scenarios/uptime_monitor.ndjson.gz": {
+   "lines": 29,
+   "raw_bytes": 7938,
+   "gzip_bytes": 886,
+   "sha256": "ab2ecf285aba9823435a7a7739f3bbb7dcf37d52afd81e6703a00df65f7f7648"
+  },
+  "scenarios/voucher_guessing.ndjson.gz": {
+   "lines": 30,
+   "raw_bytes": 11068,
+   "gzip_bytes": 1227,
+   "sha256": "45102e1c54c5bb6be774d1b9389e7e1854ff65e12203dfad82a7b2b47deaef84"
+  },
+  "scenarios/vulnerable_component_probe.ndjson.gz": {
+   "lines": 7,
+   "raw_bytes": 1999,
+   "gzip_bytes": 471,
+   "sha256": "c171e3c7663df566c4670905eedb778b3e953a6f3f8f852db618b6ad7b398a41"
+  },
+  "scenarios/xss.ndjson.gz": {
+   "lines": 11,
+   "raw_bytes": 4882,
+   "gzip_bytes": 812,
+   "sha256": "9a3d619211d1819f5cd04d507d87dc05b2805424f3087676b8946f47c927334f"
+  },
+  "stream/test/events-000.ndjson.gz": {
+   "lines": 5565,
+   "raw_bytes": 2399186,
+   "gzip_bytes": 251188,
+   "sha256": "9bd400d532c958237e42922523d120a902d380e2a6c9ff213c1a7cfac8183847"
+  },
+  "stream/test/events-001.ndjson.gz": {
+   "lines": 7350,
+   "raw_bytes": 3157436,
+   "gzip_bytes": 339373,
+   "sha256": "20cdd30379ba02cc4cd9fb1b05e64d4be90f6a9d8e4b08789a6d089414cde168"
+  },
+  "stream/test/events-002.ndjson.gz": {
+   "lines": 6699,
+   "raw_bytes": 2906680,
+   "gzip_bytes": 310142,
+   "sha256": "5260d372ae8e6feb542d73e032028a6073e313cb3c14dc4c880835d2d505abcf"
+  },
+  "stream/test/events-003.ndjson.gz": {
+   "lines": 5883,
+   "raw_bytes": 2531504,
+   "gzip_bytes": 269895,
+   "sha256": "c834aa2bf1a9fc335b9c80c7e85163276dad557173fb694e210f87f2b3ca2a13"
+  },
+  "stream/test/events-004.ndjson.gz": {
+   "lines": 6315,
+   "raw_bytes": 2732657,
+   "gzip_bytes": 292646,
+   "sha256": "c7709318ce30c21caf9e5c728c4389a225237051525ac3e34098783bfc307348"
+  },
+  "stream/test/events-005.ndjson.gz": {
+   "lines": 6071,
+   "raw_bytes": 2610085,
+   "gzip_bytes": 279552,
+   "sha256": "649919b4dc7483f7658f6e14f0146cb4085b3a7887c14c174231c54e2bd02a7e"
+  },
+  "stream/test/events-006.ndjson.gz": {
+   "lines": 7269,
+   "raw_bytes": 3118434,
+   "gzip_bytes": 335598,
+   "sha256": "40bc23f253fbc355e675a8b4a804262bca89fcf9ec59e4a6aaa7123e856897ff"
+  },
+  "stream/test/events-007.ndjson.gz": {
+   "lines": 8221,
+   "raw_bytes": 3534194,
+   "gzip_bytes": 383624,
+   "sha256": "4987a12d1e19954609c4f571da693cc9b486b1d019489f6a33b102183b235778"
+  },
+  "stream/test/events-008.ndjson.gz": {
+   "lines": 7701,
+   "raw_bytes": 3315586,
+   "gzip_bytes": 358787,
+   "sha256": "e0315168515b077ad6a4b7aa5e30790919bac066fc12b4f3f010ec99fd8df470"
+  },
+  "stream/test/events-009.ndjson.gz": {
+   "lines": 7219,
+   "raw_bytes": 3140108,
+   "gzip_bytes": 338375,
+   "sha256": "e14d1d331ee53eff50a7647deefdb569d9c944e1ecf5eacca84e4acc7c69500d"
+  },
+  "stream/test/events-010.ndjson.gz": {
+   "lines": 6554,
+   "raw_bytes": 2829758,
+   "gzip_bytes": 302862,
+   "sha256": "99d8a1f8d032a49a1f59294fad6eaebc1b82d74c13e181835ca2e8f665f85078"
+  },
+  "stream/test/events-011.ndjson.gz": {
+   "lines": 6035,
+   "raw_bytes": 2602564,
+   "gzip_bytes": 277536,
+   "sha256": "851e2330526b4a1bedab686636ec2e00f85df7a49b43e43099705a4d064048af"
+  },
+  "stream/test/events-012.ndjson.gz": {
+   "lines": 5816,
+   "raw_bytes": 2524348,
+   "gzip_bytes": 266355,
+   "sha256": "079744725a62c5c3aa45a102c1ba57180b088c1c57fe25f199c379c49dc54d70"
+  },
+  "stream/test/events-013.ndjson.gz": {
+   "lines": 7196,
+   "raw_bytes": 3091641,
+   "gzip_bytes": 334134,
+   "sha256": "a07a14ea36d51bd5a7448558784d348eba50703101f8880f29f98dc7643c3ad2"
+  },
+  "stream/test/events-014.ndjson.gz": {
+   "lines": 7066,
+   "raw_bytes": 3042610,
+   "gzip_bytes": 326847,
+   "sha256": "ffbe1d4ca893e096838ea399f887dcb533c08ee9e0485bea2848d05dfe1b5ad5"
+  },
+  "stream/test/events-015.ndjson.gz": {
+   "lines": 6820,
+   "raw_bytes": 2930634,
+   "gzip_bytes": 316499,
+   "sha256": "33ddf28be5a037257eb7cc1d96ee72cf5cec1afec26b007157acc6b20705c804"
+  },
+  "stream/test/events-016.ndjson.gz": {
+   "lines": 5588,
+   "raw_bytes": 2429388,
+   "gzip_bytes": 257293,
+   "sha256": "8fbd588176e0a7fd82efe1e7e268483f7ca56c5206923f6ac69fd4852b5b528e"
+  },
+  "stream/test/events-017.ndjson.gz": {
+   "lines": 4274,
+   "raw_bytes": 1806787,
+   "gzip_bytes": 189647,
+   "sha256": "23376600ffc00ce1c50496962115e14f56c5f282dfc7d2763506ad20c16c5f17"
+  },
+  "stream/test/events-018.ndjson.gz": {
+   "lines": 4756,
+   "raw_bytes": 2055918,
+   "gzip_bytes": 214606,
+   "sha256": "6a2958af8758f4877d013316ab8778bba982773d58d2d11928ecde9c67fefbcf"
+  },
+  "stream/test/events-019.ndjson.gz": {
+   "lines": 4447,
+   "raw_bytes": 1925137,
+   "gzip_bytes": 198828,
+   "sha256": "b2329eb8bb4a9870b9f9966b0693a69372e637e2dc6b899321e9e2bb7108e214"
+  },
+  "stream/test/events-020.ndjson.gz": {
+   "lines": 4842,
+   "raw_bytes": 2098865,
+   "gzip_bytes": 217648,
+   "sha256": "79d9936f1f85607a23f1db0081045b8b4896b5421dbd2d77a88c20ab9d1c381e"
+  },
+  "stream/test/events-021.ndjson.gz": {
+   "lines": 4997,
+   "raw_bytes": 2161538,
+   "gzip_bytes": 225335,
+   "sha256": "25b9256a6852ae061fe4f71a84b0ea1ce670e87db4fe57a3492aaa77a2920bda"
+  },
+  "stream/test/events-022.ndjson.gz": {
+   "lines": 4252,
+   "raw_bytes": 1844033,
+   "gzip_bytes": 189131,
+   "sha256": "eacf3508476feab51a5c6b7c0b2dacb1c6655cf0abd471d2d129f38b23c87fe6"
+  },
+  "stream/test/events-023.ndjson.gz": {
+   "lines": 3064,
+   "raw_bytes": 1331176,
+   "gzip_bytes": 133031,
+   "sha256": "53ffcba0857f1b8eef7224ff306a35c2a04c762b54738f13814181de1c8cf5e4"
+  },
+  "stream/train/events-000.ndjson.gz": {
+   "lines": 6297,
+   "raw_bytes": 2721251,
+   "gzip_bytes": 288442,
+   "sha256": "166410a6d30d077c3ca17a73eb643c69cfb9a9050231203338adccf7d36f0a02"
+  },
+  "stream/train/events-001.ndjson.gz": {
+   "lines": 7678,
+   "raw_bytes": 3308605,
+   "gzip_bytes": 358516,
+   "sha256": "accaff0860c2cd0323362b9a89aa128b886a83d4cfa67fc0b3fd5d6467800bc0"
+  },
+  "stream/train/events-002.ndjson.gz": {
+   "lines": 7367,
+   "raw_bytes": 3203528,
+   "gzip_bytes": 340496,
+   "sha256": "387c07697f29aca1f7d5645969338b2729676f4b94557c9fd30ea4164f0a2211"
+  },
+  "stream/train/events-003.ndjson.gz": {
+   "lines": 6975,
+   "raw_bytes": 3017399,
+   "gzip_bytes": 323592,
+   "sha256": "e9958b896cad867029d6c3570a988f6a76cd1a40461b562855cbc3682052eabf"
+  },
+  "stream/train/events-004.ndjson.gz": {
+   "lines": 6103,
+   "raw_bytes": 2634139,
+   "gzip_bytes": 279341,
+   "sha256": "93b9ff3ce114c797cc00ea3f18519fe1b227ce45ec5318b8466713d4bc3ee79c"
+  },
+  "stream/train/events-005.ndjson.gz": {
+   "lines": 6217,
+   "raw_bytes": 2699787,
+   "gzip_bytes": 287697,
+   "sha256": "ef2a4f4b55be0ab24b1550b04df3fe5917bcbe188a57a2c9853a4dba5522f352"
+  },
+  "stream/train/events-006.ndjson.gz": {
+   "lines": 6877,
+   "raw_bytes": 2972443,
+   "gzip_bytes": 318216,
+   "sha256": "b03817e7ffd420e2356de717848f0c91a118e560ecaac2a254ce1aea236f5c65"
+  },
+  "stream/train/events-007.ndjson.gz": {
+   "lines": 8332,
+   "raw_bytes": 3638134,
+   "gzip_bytes": 391873,
+   "sha256": "b45313a30ae703f5ac860342055c4b530009adc266a6f24c4ce1ea64ea6acc23"
+  },
+  "stream/train/events-008.ndjson.gz": {
+   "lines": 8119,
+   "raw_bytes": 3530954,
+   "gzip_bytes": 382244,
+   "sha256": "0fad48f9088ca70b9467b464d60f7bb5913303ae60b6bef259119df477bd6ebc"
+  },
+  "stream/train/events-009.ndjson.gz": {
+   "lines": 7103,
+   "raw_bytes": 3075633,
+   "gzip_bytes": 331192,
+   "sha256": "8d422582bb080b991b6fe992a34f94d1d740ee1649538dd4dacf73068d1751b7"
+  },
+  "stream/train/events-010.ndjson.gz": {
+   "lines": 6176,
+   "raw_bytes": 2672266,
+   "gzip_bytes": 283939,
+   "sha256": "51b4683874e6526bfb58364cdf9417b3f4976efefcb683012dca5d4168ae089e"
+  },
+  "stream/train/events-011.ndjson.gz": {
+   "lines": 6103,
+   "raw_bytes": 2635287,
+   "gzip_bytes": 279388,
+   "sha256": "836abe7d794977352943c6ff7bb7eb3b4c5455a19434c82ec8ebd2146945d0f9"
+  },
+  "stream/train/events-012.ndjson.gz": {
+   "lines": 5583,
+   "raw_bytes": 2405147,
+   "gzip_bytes": 253828,
+   "sha256": "fba4ed79e8d5c5ef71aa4936d329340c270f3de114e6c50b5e82d99f6081b417"
+  },
+  "stream/train/events-013.ndjson.gz": {
+   "lines": 6660,
+   "raw_bytes": 2861359,
+   "gzip_bytes": 305892,
+   "sha256": "982cd3ce104df27647a75d3baba4166d8698e386a67d2d7e5572cfb4123062e5"
+  },
+  "stream/train/events-014.ndjson.gz": {
+   "lines": 6732,
+   "raw_bytes": 2905563,
+   "gzip_bytes": 310919,
+   "sha256": "4f7366dc91bf02ed06b55e9db6d29b2bc5bc5359dec56c89d47a4325fad54d32"
+  },
+  "stream/train/events-015.ndjson.gz": {
+   "lines": 6283,
+   "raw_bytes": 2714823,
+   "gzip_bytes": 287620,
+   "sha256": "7c2e5e58ca01d85f67459b44ee99dd6cd21cf09d87ad066734cb34ce025879b4"
+  },
+  "stream/train/events-016.ndjson.gz": {
+   "lines": 4950,
+   "raw_bytes": 2133784,
+   "gzip_bytes": 222042,
+   "sha256": "5e5f6cd4c1d7c7722a03d6492ec51a4209cd29e6ead2121e20a8c883c93db622"
+  },
+  "stream/train/events-017.ndjson.gz": {
+   "lines": 3977,
+   "raw_bytes": 1723495,
+   "gzip_bytes": 176351,
+   "sha256": "98c04365a202598a7e5aed76327bc450a2031eea42b702214db88a519bc33b3b"
+  },
+  "stream/train/events-018.ndjson.gz": {
+   "lines": 4233,
+   "raw_bytes": 1839978,
+   "gzip_bytes": 188542,
+   "sha256": "41bb788ff47b060fd5300554defdbf90d8471ff48c5c618811affc64c4d3a0ce"
+  },
+  "stream/train/events-019.ndjson.gz": {
+   "lines": 4433,
+   "raw_bytes": 1915386,
+   "gzip_bytes": 197996,
+   "sha256": "1d7bb4eca848609d8dfcb197497b16d6f1f825e604b7857525c6d4df8edc6ff6"
+  },
+  "stream/train/events-020.ndjson.gz": {
+   "lines": 5416,
+   "raw_bytes": 2337370,
+   "gzip_bytes": 244028,
+   "sha256": "0205abb6f138d8f509184db0e7d6907cc4325f67c75752d258fcc62972dab58d"
+  },
+  "stream/train/events-021.ndjson.gz": {
+   "lines": 4631,
+   "raw_bytes": 1992967,
+   "gzip_bytes": 206312,
+   "sha256": "6d368ac887be6fbe9fedd0050a87fd798ac001075ba4589b63036875a1deeffb"
+  },
+  "stream/train/events-022.ndjson.gz": {
+   "lines": 4317,
+   "raw_bytes": 1865422,
+   "gzip_bytes": 192778,
+   "sha256": "9430c1ceaba56d97f9cf1e06aa52dd75ca9f462f6d6ea350c030ba39bf276ff0"
+  },
+  "stream/train/events-023.ndjson.gz": {
+   "lines": 3438,
+   "raw_bytes": 1481949,
+   "gzip_bytes": 149171,
+   "sha256": "9b932d99b567d421289c83507f70b211af8fa3dd448d3ec202a8004e171fbfdd"
+  },
+  "stream/validation/events-000.ndjson.gz": {
+   "lines": 5677,
+   "raw_bytes": 2455751,
+   "gzip_bytes": 260100,
+   "sha256": "121a75204eef36bd0d3719615d74c8521ff0d92b46334c942f49756b7b9652b5"
+  },
+  "stream/validation/events-001.ndjson.gz": {
+   "lines": 6271,
+   "raw_bytes": 2698439,
+   "gzip_bytes": 286861,
+   "sha256": "771ee04c920b006d3c0e1a6cad72838eef94c2d02107d18ad51e70642e838707"
+  },
+  "stream/validation/events-002.ndjson.gz": {
+   "lines": 6395,
+   "raw_bytes": 2743722,
+   "gzip_bytes": 294266,
+   "sha256": "c3cf35b2152208119a6a0ba67014f930037eb044559bdeeedf75e7f8beda4a40"
+  },
+  "stream/validation/events-003.ndjson.gz": {
+   "lines": 7022,
+   "raw_bytes": 3026140,
+   "gzip_bytes": 325285,
+   "sha256": "89b8b1a3d3c9e1e7f998c11858838e2522cdbfbd62b3205fa8d0a6b03794a251"
+  },
+  "stream/validation/events-004.ndjson.gz": {
+   "lines": 6675,
+   "raw_bytes": 2892509,
+   "gzip_bytes": 309611,
+   "sha256": "3b6d8d6026fbb93dbfa3be4d0e1521a0e2714c42f6c8bd55ea8a1da73573c55b"
+  },
+  "stream/validation/events-005.ndjson.gz": {
+   "lines": 6483,
+   "raw_bytes": 2796988,
+   "gzip_bytes": 299090,
+   "sha256": "c214f5cc1f0d5c1c9dd6f4683136b4def3ce7f41c24bf01c78ce92deb6c02610"
+  },
+  "stream/validation/events-006.ndjson.gz": {
+   "lines": 6653,
+   "raw_bytes": 2884020,
+   "gzip_bytes": 306166,
+   "sha256": "21daddf7fe83ea9f1e8957e62b967f2f8f0eb09604ec848fc2bb490366889cc2"
+  },
+  "stream/validation/events-007.ndjson.gz": {
+   "lines": 7503,
+   "raw_bytes": 3254967,
+   "gzip_bytes": 348543,
+   "sha256": "637dfaefcbe95356b1d9e70392450b9ea6e500ea2f7e4b94b07e9d94cd9156c5"
+  },
+  "stream/validation/events-008.ndjson.gz": {
+   "lines": 8183,
+   "raw_bytes": 3562938,
+   "gzip_bytes": 383424,
+   "sha256": "7f0d4127b08a77a64ee3f00213a41049f1cffba322c47a42d8b7483d3485f866"
+  },
+  "stream/validation/events-009.ndjson.gz": {
+   "lines": 7645,
+   "raw_bytes": 3318415,
+   "gzip_bytes": 357168,
+   "sha256": "6a612a6486362b2f44e45bcfc050952d71e941eec29a134044c7f54ff275196a"
+  },
+  "stream/validation/events-010.ndjson.gz": {
+   "lines": 6781,
+   "raw_bytes": 2935512,
+   "gzip_bytes": 315223,
+   "sha256": "60eb3b05b526b8cc1418ae43f2a89aee527c1a0eed10b588fb0e533013ce7967"
+  },
+  "stream/validation/events-011.ndjson.gz": {
+   "lines": 6678,
+   "raw_bytes": 2866892,
+   "gzip_bytes": 307277,
+   "sha256": "e1a7273c1cdd45d7a44772e55543ea7edea696d721b2b2ba4d6d445a10b04957"
+  },
+  "stream/validation/events-012.ndjson.gz": {
+   "lines": 6041,
+   "raw_bytes": 2616975,
+   "gzip_bytes": 275940,
+   "sha256": "4d26f90611a85c210cd6a770c58a369cf136e53b4fea237ef7a1b28583dc5508"
+  },
+  "stream/validation/events-013.ndjson.gz": {
+   "lines": 6687,
+   "raw_bytes": 2931685,
+   "gzip_bytes": 312757,
+   "sha256": "b7974f8e39aaaaf52fc0738d1efab3f338d38284c3f5a239020da6bb44317506"
+  },
+  "stream/validation/events-014.ndjson.gz": {
+   "lines": 7007,
+   "raw_bytes": 3037827,
+   "gzip_bytes": 325299,
+   "sha256": "86ce25f970d251cfc49455a5ceb8d784153917b4d1da817ecb4460e846e3b33c"
+  },
+  "stream/validation/events-015.ndjson.gz": {
+   "lines": 6260,
+   "raw_bytes": 2698510,
+   "gzip_bytes": 286979,
+   "sha256": "18c7907df7a64e80989fd2356b4d7c0e6f24f5e37ca628609b93e8ce3f3df101"
+  },
+  "stream/validation/events-016.ndjson.gz": {
+   "lines": 5217,
+   "raw_bytes": 2265164,
+   "gzip_bytes": 237963,
+   "sha256": "d67a483f6a6d0010e92122fff31e26d9e383055d2f8de436a29cd1abc44d2cf0"
+  },
+  "stream/validation/events-017.ndjson.gz": {
+   "lines": 4040,
+   "raw_bytes": 1746953,
+   "gzip_bytes": 179732,
+   "sha256": "563ee501a158450287e6ec76212b5787382b200e69660b1f003b86354228bac2"
+  },
+  "stream/validation/events-018.ndjson.gz": {
+   "lines": 4202,
+   "raw_bytes": 1847588,
+   "gzip_bytes": 188003,
+   "sha256": "e30a9b7914ccb337b0854e459bb3cabc0aac47dc7269142ec3a1986006e23103"
+  },
+  "stream/validation/events-019.ndjson.gz": {
+   "lines": 4444,
+   "raw_bytes": 1908826,
+   "gzip_bytes": 198416,
+   "sha256": "0be4e2cec5f9e9e6cdc9b6bba243704dc227869306c38e1c0a1c0d99df7871f1"
+  },
+  "stream/validation/events-020.ndjson.gz": {
+   "lines": 5224,
+   "raw_bytes": 2269380,
+   "gzip_bytes": 236759,
+   "sha256": "01e9d8670f0c6b627799f876a8830da21d529301421954aeff2f3935a354dfd8"
+  },
+  "stream/validation/events-021.ndjson.gz": {
+   "lines": 5077,
+   "raw_bytes": 2214387,
+   "gzip_bytes": 230477,
+   "sha256": "8a8e51e23a938967ad57ebc9f23313597865ffd786fc3815af42630c3947bf6d"
+  },
+  "stream/validation/events-022.ndjson.gz": {
+   "lines": 4348,
+   "raw_bytes": 1876996,
+   "gzip_bytes": 193807,
+   "sha256": "aa2b428f88b1fb601daeddc686a81f2f42bfd07b9ca641f0fd1ee3f7317ada8c"
+  },
+  "stream/validation/events-023.ndjson.gz": {
+   "lines": 3487,
+   "raw_bytes": 1513273,
+   "gzip_bytes": 152771,
+   "sha256": "c5872ab9aabbdd6b6d5217d7a0ffe649a663afd7a79840e78e229d704bff8d32"
+  }
+ }
+}

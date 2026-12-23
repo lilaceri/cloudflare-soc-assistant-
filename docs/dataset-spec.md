@@ -1,6 +1,6 @@
 # Synthetic Traffic Dataset: Specification
 
-This dataset trains and tests the anomaly detector, and is replayed as the live demo stream. It supports the [high-level design (HLD)](../HLD.md) and backlog story S3.1. A small [sample](../data/sample/) exists now; the full dataset is still to be built.
+This dataset trains and tests the anomaly detector, and is replayed as the live demo stream. It supports the [high-level design (HLD)](../HLD.md) and backlog story S3.1. The [generator](../data/generate.py) builds the full dataset in a few seconds, and a small [sample](../data/sample/) shows the format.
 
 **In short:** a seeded Python script simulates clients of a fictional shop and mixes in labelled benign and malicious anomalies. Events are stored as NDJSON (one JSON object per line), gzipped for the full dataset. Labels are kept in a separate file.
 
@@ -13,7 +13,7 @@ This dataset trains and tests the anomaly detector, and is replayed as the live 
 | Real test site attacked with scanners | High: a site and tools to set up | Larger | Realistic, but harder to label | Later, as a realism check |
 | LLM-written logs | High per event | Any size | Unreliable timing and rates; hard to reproduce | Rejected |
 
-The HLD suggested taking payloads from CSIC 2010. Its website could not be reached on 2026-12-23, so its usage terms are unconfirmed. This dataset uses its own short payloads instead.
+The HLD suggested taking payloads from CSIC 2010. Its website could not be reached when tried on 2026-12-23, so its usage terms are unconfirmed. This dataset uses its own short payloads instead.
 
 ## 2. File format
 
@@ -61,6 +61,8 @@ df = events.merge(labels, on="event_id")   # for evaluation only
 | `owasp` | `A01` to `A10`, or null |
 | `expected_detector` | `behaviour`, `request`, or null |
 | `expected_alert` | `yes`, `no`, `maybe` (benign, may alert), `miss` (attack the design is expected to miss) |
+| `variant` | Full dataset only. `loud` (fast, mostly fails), `quiet` (about three times slower, mostly succeeds), or null |
+| `cover` | Full dataset only. `true` for ordinary page views an attacker makes before attacking |
 
 ## 4. Traffic content
 
@@ -109,22 +111,51 @@ When a "maybe" scenario alerts, the analyst should judge it a false positive. `f
 
 ## 5. Full dataset
 
-| Set | Length | Contents | Used for |
-|---|---|---|---|
-| Train | 2 h | Normal and routine benign traffic only | Fitting the model |
-| Validation | 2 h | Adds some attacks and held-out benign scenarios | Setting the alert threshold |
-| Test and demo | 2 h | Every scenario, with new payloads, rates and clients | Final metrics and the live stream |
+```bash
+python3 data/generate.py      # writes data/full/
+python3 data/check_full.py    # rebuilds it, compares, and checks it against this specification
+```
 
-- **Size:** about 20 events a second gives 144,000 events per set and 432,000 in total. That is about 200 MB raw or 15 MB gzipped, scaled up from section 2.
-- **Runs:** in the test set, 3% malicious is about 4,300 events, enough for roughly nine runs of each attack at the sample's sizes.
-- **Separation:** each set has its own seed and clients, so the detector is not tested on clients it has already seen.
-- **Files:** 5-minute chunks of about 6,000 events, 2.8 MB raw or 0.2 MB gzipped. Cloudflare allows 25 MiB per static file.
-- **Demo:** each scenario also gets its own file starting at offset 0, for the "inject incident" button.
+Both need only the Python standard library. The data is not stored in Git, because the same seed always rebuilds it. `data/full/manifest.json` is stored, with a checksum for every file, so a rebuild can be confirmed.
+
+| Set | Contents | Normal | Benign anomaly | Malicious | Used for |
+|---|---|---|---|---|---|
+| Train | Normal and routine benign only | 142,566 | 1,434 | 0 | Fitting the model |
+| Validation | Adds 12 attack types and 3 held-out benign types | 136,681 | 2,892 | 4,427 | Setting the alert threshold |
+| Test and demo | Every scenario | 136,638 | 2,924 | 4,438 | Final metrics and the live stream |
+
+- **Size:** each set is 2 hours and 144,000 events, from about 11,000 clients. The three streams total 187 MB raw or 20 MB gzipped, plus 6 MB of gzipped labels.
+- **Runs:** each attack runs 9 times in the test set and 12 in validation, split between loud and quiet. The two expected misses have only quiet runs.
+- **Separation:** no client or event appears in two sets, and validation and test use different payloads. Nine attack types appear only in the test set, to show how the detector copes with attacks it was not tuned on.
 - **Scoring:** count detected scenario runs, not events. Otherwise one flood outweighs every other attack.
+
+| Path in `data/full/` | Contents |
+|---|---|
+| `stream/<set>/events-000.ndjson.gz` to `events-023` | 5-minute chunks, each up to 0.4 MB. Cloudflare allows 25 MiB per static file |
+| `scenarios/<scenario>.ndjson.gz` | One run of each scenario, from offset 0, for the "inject incident" button |
+| `labels/<set>.ndjson.gz` | Labels. **Do not deploy this folder with the app** |
+
+### Avoiding shortcuts
+
+A detector should learn behaviour, not quirks of the generator. So some attackers browse normally first, and some send a `referer` and session ID. Some normal clients are scripts, mobile apps, or shoppers who block cookies or never send a `referer`. The checker confirms that no combination of `referer`, session ID and script user agent is mostly malicious.
+
+### Can the attacks be detected?
+
+Two quick experiments used 60 s windows, evaluated every 20 s. They test the data and are not the project's detector.
+
+| Method | Result on the test set |
+|---|---|
+| A limit on each of 9 client features, taken from training traffic | Caught all 51 loud runs and 44 of 48 quiet runs of the `behaviour` attacks. About 7 normal clients an hour went over a limit |
+| Pattern rules for payloads | Caught all 72 runs of the `request` attacks, with no hits on normal traffic. The rules were written knowing the payloads, so this is a best case |
+| A basic Isolation Forest on 10 client features | Reliably caught only `brute_force` and `credential_stuffing`, even when allowed about 25 false alerts an hour |
+
+- Both expected misses were missed by all three methods.
+- The routine benign scenarios never alerted.
+- **An Isolation Forest alone is not enough.** It missed loud floods and scans that simple limits catch. Story S4.3 should compare it with per-feature limits, or combine them.
 
 ## 6. Streaming rules
 
-1. Every 2 s, send the events that are now due: about 40 events, or 18 KB.
+1. Every 2 s, send the events that are now due: about 40 events, or 17 KB, with peaks of around 90 events.
 2. **When playback is sped up, measure the 60 s window in simulated time.** At 5x speed in real time, ordinary shoppers would look like floods.
 3. **Store each batch as one row, and all client summaries together as one row.** The Workers Free plan allows 100,000 row writes a day. One row per active client every 5 s could exceed that.
 
@@ -146,9 +177,10 @@ Both need only the Python standard library.
 
 **Use the sample to check the format, not to train or report metrics.** It has 2,302 normal, 257 benign-anomaly and 464 malicious events, so attacks are heavily over-represented, and each scenario runs only once.
 
-## 8. Limitations to fix in the full generator
+## 8. Limitations
 
-- **Attacks are too easy to spot.** In the sample, 73% of malicious events return an error, against 2% of normal events. Add quieter attacks that mostly succeed.
-- **Some clues are artificial.** Injected scenarios rarely send a `referer` and never load static files. Either vary this or keep those fields out of the features.
-- **Normal traffic has no daily rhythm**, because each set covers only 2 hours.
 - **Results will look better than on real traffic.** The UI should say so, as the HLD already requires.
+- **Payload rules look perfect here because the payloads are textbook examples.** Real attackers disguise theirs.
+- **Normal traffic has no daily rhythm**, because each set covers only 2 hours.
+- **Countries and networks carry no signal.** They are assigned at random, so do not use them as features.
+- **The sample still has the shortcuts described in section 5.** Its attacks never send a `referer`, and 73% of its malicious events are errors, against 51% in the test set.

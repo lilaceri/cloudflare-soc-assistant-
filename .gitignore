@@ -1,0 +1,6 @@
+# Rebuild with: python3 data/generate.py
+data/full/*
+!data/full/manifest.json
+__pycache__/
+# Third-party data: usage terms not confirmed, so keep it out of this public repo
+csic_database.csv
