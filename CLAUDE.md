@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-The design documents, the synthetic traffic dataset, an offline comparison of detectors, the shared feature code, a scorer and a model export exist. The Cloudflare application (Workers, Durable Objects, UI) is designed but not written, so there is no build or deploy command yet.
+The design documents, the synthetic traffic dataset, an offline comparison of detectors, the shared feature code, a scorer and a model export exist. The Cloudflare application is being built story by story.
 
 - `HLD.md`: architecture, decisions and constraints. Section 9 lists the decisions made before building.
 - `BACKLOG.md`: the original plan. Stories (`S3.1` etc.) are also GitHub issues with the same title prefix. The two do not sync; progress is tracked in the issues.
@@ -33,8 +33,14 @@ ruff check --line-length 130 detector_eval tests                                
 .venv/bin/python -m detector_eval.ensemble_run fit                                   # ensemble evaluation, step 1
 .venv/bin/python -m detector_eval.ensemble_run test 101                              # step 2, for seeds 101 to 105
 .venv/bin/python -m detector_eval.export                                             # train and export models/detector.json; needs data/full/
-npm test                                                                             # TypeScript tests
-node --experimental-strip-types --test --test-name-pattern="NAME" src/*.test.ts      # one TypeScript test
+```
+
+The Cloudflare application needs its npm packages (`npm ci`). To change packages, use `npx npm@11 install`, because npm 10 crashes on Vitest's dependencies.
+
+```bash
+npm test                        # all TypeScript tests
+npx vitest run -t "NAME"        # one TypeScript test
+npm run build                   # build the UI into ui/dist/
 ```
 
 The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
@@ -56,6 +62,12 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - `src/features.ts` (windows and features) and `src/score.ts` are the only copies of that code, for training and for the future Window DO. Python reaches them through `src/cli.ts`. `FEATURES` is listed in both languages; `build_windows` raises an error if the lists differ.
 - `detector_eval/export.py` saves the model only if TypeScript and Python scores match. XGBoost adds in single precision, so `score.ts` must keep its `Math.fround` calls.
 - `models/` is ignored by Git. Raise `VERSION` in `export.py` when the format, features or training method change.
+
+## Cloudflare application
+
+- `src/index.ts` is the backend Worker (`soc-assistant-api`). `ui/` is the Pages project (`soc-assistant`): React screens in `ui/src/`, and `ui/functions/api/` for the link to the backend.
+- The chat page follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
+- Keep `wrangler` at the exact version that `@cloudflare/vitest-pool-workers` depends on. A second copy costs about 300 MB, and compatibility dates must not be newer than its runtime.
 
 ## Detector comparison
 
@@ -92,3 +104,4 @@ Abstraction discipline, security rules, and no credentials, datasets, weights or
 Documentation records in the same change: changelog, decision log, experiment log, and user docs.
 - do not recommend stuff unless asked
 - always try to do stuff in the most simple concise way that uses minimal resources and compute 
+- close off github issues as you complete them once code is pushed 

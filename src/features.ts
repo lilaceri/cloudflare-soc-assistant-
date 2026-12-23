@@ -25,9 +25,23 @@ export interface FeatureWindow {
 
 /** Feature names, in the order the model expects. */
 export const FEATURES = [
-  "requests", "burst_10s", "errors", "error_ratio", "failed_logins", "denied_or_missing", "server_errors",
-  "distinct_paths", "top_path_repeats", "posts", "accounts", "user_agents", "gap_variation",
-  "value_length", "value_entropy", "value_specials", "value_encoded",
+  "requests",
+  "burst_10s",
+  "errors",
+  "error_ratio",
+  "failed_logins",
+  "denied_or_missing",
+  "server_errors",
+  "distinct_paths",
+  "top_path_repeats",
+  "posts",
+  "accounts",
+  "user_agents",
+  "gap_variation",
+  "value_length",
+  "value_entropy",
+  "value_specials",
+  "value_encoded",
 ] as const;
 
 /** Counts how often each text occurs. */
@@ -46,14 +60,17 @@ function largest(stats: PayloadStats[]): PayloadStats {
 function gapVariation(times: number[]): number {
   const gaps = times.slice(1).map((t, i) => t - times[i]);
   const mean = (times[times.length - 1] - times[0]) / gaps.length;
-  if (gaps.length < 3 || mean === 0) return 1;  // too few gaps to judge, so treat as ordinary irregular traffic
+  if (gaps.length < 3 || mean === 0) return 1; // too few gaps to judge, so treat as ordinary irregular traffic
   return Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - mean) ** 2, 0) / gaps.length) / mean;
 }
 
 /** Describes one parameter value as sent, possibly percent-encoded. */
 export function valueStats(text: string): PayloadStats {
-  const decoded = text.replaceAll("+", " ").replace(/(?:%[0-9a-f]{2})+/gi, (run) =>
-    new TextDecoder("utf-8", { ignoreBOM: true }).decode(Uint8Array.from(run.slice(1).split("%"), (hex) => parseInt(hex, 16))));
+  const decoded = text
+    .replaceAll("+", " ")
+    .replace(/(?:%[0-9a-f]{2})+/gi, (run) =>
+      new TextDecoder("utf-8", { ignoreBOM: true }).decode(Uint8Array.from(run.slice(1).split("%"), (hex) => parseInt(hex, 16))),
+    );
   const characters = [...decoded];
   let entropy = 0;
   for (const n of countEach(characters).values()) entropy -= (n / characters.length) * Math.log2(n / characters.length);
@@ -62,8 +79,9 @@ export function valueStats(text: string): PayloadStats {
 
 /** Returns the largest of each value statistic across an event's query and body, or zeros without a payload. */
 export function payloadStats(event: TrafficEvent): PayloadStats {
-  const stats = [event.query, event.body_excerpt].filter((part) => part).flatMap((part) => part!.split("&"))
-    .map((pair) => valueStats(pair.slice(pair.indexOf("=") + 1)));  // without "=", this keeps the whole text
+  const stats = [event.query, event.body_excerpt]
+    .flatMap((part) => (part ? part.split("&") : []))
+    .map((pair) => valueStats(pair.slice(pair.indexOf("=") + 1))); // without "=", this keeps the whole text
   return largest([[0, 0, 0, 0], ...stats]);
 }
 
@@ -85,13 +103,23 @@ export function windowFeatures(events: TrafficEvent[], payloads: PayloadStats[])
   }
   const [length, entropy, specials, encoded] = largest(payloads);
   return [
-    Math.log1p(events.length), Math.log1p(burst), Math.log1p(errors),
-    errors / (events.length + 2),  // adding 2 stops one failed request from looking like a 100% error rate
-    Math.log1p(count((e) => e.status === 401)), Math.log1p(count((e) => e.status === 403 || e.status === 404)),
-    Math.log1p(count((e) => e.status >= 500)), Math.log1p(paths.size), Math.log1p(Math.max(...paths.values())),
+    Math.log1p(events.length),
+    Math.log1p(burst),
+    Math.log1p(errors),
+    errors / (events.length + 2), // adding 2 stops one failed request from looking like a 100% error rate
+    Math.log1p(count((e) => e.status === 401)),
+    Math.log1p(count((e) => e.status === 403 || e.status === 404)),
+    Math.log1p(count((e) => e.status >= 500)),
+    Math.log1p(paths.size),
+    Math.log1p(Math.max(...paths.values())),
     Math.log1p(count((e) => e.method === "POST")),
-    Math.log1p(new Set(events.flatMap((e) => e.user_ref ?? [])).size), Math.log1p(new Set(events.map((e) => e.user_agent)).size),
-    gapVariation(times), Math.log1p(length), entropy, Math.log1p(specials), Math.log1p(encoded),
+    Math.log1p(new Set(events.flatMap((e) => e.user_ref ?? [])).size),
+    Math.log1p(new Set(events.map((e) => e.user_agent)).size),
+    gapVariation(times),
+    Math.log1p(length),
+    entropy,
+    Math.log1p(specials),
+    Math.log1p(encoded),
   ];
 }
 
@@ -115,7 +143,13 @@ export function buildWindows(events: TrafficEvent[], windowMs = 60_000, hopMs = 
     const ends = new Set(positions.map((i) => (Math.floor(events[i].offset_ms / hopMs) + 1) * hopMs));
     for (const end of ends) {
       const members = positions.filter((i) => events[i].offset_ms >= end - windowMs && events[i].offset_ms < end);
-      windows.push({ members, features: windowFeatures(members.map((i) => events[i]), members.map((i) => payloads[i])) });
+      windows.push({
+        members,
+        features: windowFeatures(
+          members.map((i) => events[i]),
+          members.map((i) => payloads[i]),
+        ),
+      });
     }
   }
   return windows;

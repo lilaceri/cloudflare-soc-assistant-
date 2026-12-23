@@ -49,7 +49,7 @@ export function baseScore(base: BaseModel, row: number[]): number {
 export function score(model: Model, row: number[]): number {
   if (row.length !== model.features.length) throw new Error(`expected ${model.features.length} features, got ${row.length}`);
   const bases = model.bases.map((base) => baseScore(base, row));
-  const products = bases.flatMap((a, i) => bases.slice(i).map((b) => a * b));  // squares and pairwise products
+  const products = bases.flatMap((a, i) => bases.slice(i).map((b) => a * b)); // squares and pairwise products
   const { mean, scale, weights, intercept } = model.regression;
   return [...bases, ...products].reduce((sum, value, i) => sum + ((value - mean[i]) / scale[i]) * weights[i], intercept);
 }

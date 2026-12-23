@@ -12,3 +12,4 @@ results/
 models/
 node_modules/
 .wrangler/
+dist/

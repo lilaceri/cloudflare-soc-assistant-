@@ -20,8 +20,13 @@ for await (const line of createInterface({ input: process.stdin })) if (line) in
 /** Prints one JSON value per line, in batches to limit memory use. */
 function print(rows: unknown[]): void {
   for (let i = 0; i < rows.length; i += 5_000) {
-    const text = Buffer.from(rows.slice(i, i + 5_000).map((row) => JSON.stringify(row) + "\n").join(""));
-    for (let sent = 0; sent < text.length;) sent += writeSync(1, text, sent);
+    const text = Buffer.from(
+      rows
+        .slice(i, i + 5_000)
+        .map((row) => `${JSON.stringify(row)}\n`)
+        .join(""),
+    );
+    for (let sent = 0; sent < text.length; ) sent += writeSync(1, text, sent);
   }
 }
 

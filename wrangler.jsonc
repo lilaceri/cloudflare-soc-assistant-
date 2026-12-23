@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The backend. It has no public address: only the UI reaches it, over a service binding.
+  "name": "soc-assistant-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": { "ENVIRONMENT": "demo" } // npm run dev replaces this with "local"
+}
