@@ -91,6 +91,9 @@ done, wrangler login worked
 30. [2026-12-23 17:19]
 done, secrets are stored, I chose the Eu-west-1 region, text chat only, chats visible to user only, raw traffic for 7 days, everything else 6 months, i want to use Pages
 
+31. [2026-12-23 17:51]
+Change it so login method can be cloudflare or github
+
 Answers to Claude's questions
 -----------------------------
 
