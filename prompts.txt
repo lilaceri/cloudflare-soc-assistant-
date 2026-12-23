@@ -193,3 +193,24 @@ A: Four (true positive, false positive, benign, inconclusive)
 
 [2026-12-23 18:04] Q: Which severity levels should incidents have?
 A: Add critical (low, medium, high, critical)
+
+[2026-12-23 18:08] Q: How many parts should live detection have?
+A: Simple path first
+
+[2026-12-23 18:08] Q: How should an incident get its attack type?
+A: Use broad groups but then use Llama to analyse it further to suggest specific
+
+[2026-12-23 18:08] Q: What should decide severity?
+A: Both (attack type and model score)
+
+[2026-12-23 18:08] Q: What should the main page look like?
+A: Incidents beside chat
+
+[2026-12-23 18:12] Q: Which starting severity should each attack group have?
+A: Wider spread (suspicious input high, login abuse medium, high volume medium, scanning or errors low)
+
+[2026-12-23 18:12] Q: How high must the score be to raise the severity by one level?
+A: Score 12
+
+[2026-12-23 18:12] Q: Should an open incident's severity go up by itself?
+A: Yes, until a person acts

@@ -11,6 +11,8 @@ export interface TrafficEvent {
   user_ref?: string;
   query?: string;
   body_excerpt?: string;
+  /** The payload's measurements, if taken before secrets were removed. */
+  payload?: PayloadStats;
 }
 
 /** Length, entropy, special characters and percent signs of a parameter value. */
@@ -137,7 +139,7 @@ export function buildWindows(events: TrafficEvent[], windowMs = 60_000, hopMs = 
     if (positions) positions.push(i);
     else byClient.set(e.client_ip, [i]);
   });
-  const payloads = events.map(payloadStats);
+  const payloads = events.map((event) => event.payload ?? payloadStats(event));
   const windows: FeatureWindow[] = [];
   for (const positions of byClient.values()) {
     const ends = new Set(positions.map((i) => (Math.floor(events[i].offset_ms / hopMs) + 1) * hopMs));

@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added traffic checks and secret removal at ingest. Payloads are measured first, so scores do not change (S3.3).
 - Added test data for local development. `npm run deploy` now updates the demo database first (S2.3).
 - Added database indexes and text search over chat messages (S2.3).
 - Added the database tables for incidents, evidence, decisions, chats, messages, audit and model versions (S2.3).
