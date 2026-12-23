@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added saved chats: one Durable Object per person and chat, which streams answers, logs questions, tool calls and answers, and finishes an answer if the connection drops (S6.1).
 - Added the assistant's read-only tools (list incidents, get incident, get traffic, get metrics) and the answering loop, which allows at most three rounds of tool calls. The tools use a view of the database that refuses any change (S6.2).
 - Added the incidents page: a live, filterable list, incident details, and controls to start, speed up and stop the traffic or inject an attack (S3.2, S5.2, S5.3).
 - Added the traffic simulator and the rolling window that scores traffic every 5 s. A failed scoring round is retried and reported as delayed (S3.2, S4.1, S4.4).

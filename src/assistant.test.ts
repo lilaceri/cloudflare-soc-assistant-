@@ -30,7 +30,8 @@ test("text is passed on piece by piece, then the neurons used", async () => {
 test("a tool's result goes back to the LLM, and its list goes to the page", async () => {
   const { ai, inputs } = fakeAi([today], ["Start with test-3."]);
   const pieces = await ask(ai);
-  expect(pieces[0]).toMatchObject({ incidents: { total: 6 } });
+  expect(pieces[0]).toEqual({ tool: "list_incidents", input: '{"day":"today"}' });
+  expect(pieces[1]).toMatchObject({ incidents: { total: 6 } });
   expect(textOf(pieces)).toBe("Start with test-3.");
   expect(pieces.at(-1)).toEqual({ neurons: 14 });
   const [call, result] = inputs[1].messages.slice(-2);

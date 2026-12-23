@@ -69,3 +69,26 @@ export interface IncidentPage {
   counts: Record<string, number>;
   incidents: IncidentSummary[];
 }
+
+/** A tool that the assistant used, and what it asked for. */
+export interface ToolUse {
+  tool: string;
+  /** The LLM's arguments, as JSON text. */
+  input: string;
+}
+
+/** One saved chat message. */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+  created_at: number;
+  /** Incident lists from the database that came with the answer. */
+  lists: IncidentPage[];
+  tools: ToolUse[];
+}
+
+/** A chat, and whether an answer is still being written. */
+export interface ChatHistory {
+  messages: ChatMessage[];
+  answering: boolean;
+}

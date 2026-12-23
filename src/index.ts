@@ -1,5 +1,6 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
+import type { Chat } from "./chat.ts";
 import { identify } from "./identity.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
@@ -9,6 +10,10 @@ import type { Window } from "./window.ts";
 export interface Env {
   /** The exported model and the recorded traffic. Not public. */
   ASSETS: Fetcher;
+  /** Workers AI. */
+  AI: Ai;
+  /** One object per person and chat. */
+  CHAT: DurableObjectNamespace<Chat>;
   WINDOW: DurableObjectNamespace<Window>;
   SIMULATOR: DurableObjectNamespace<Simulator>;
   /** The system of record. */
@@ -71,6 +76,31 @@ async function stream(request: Request, env: Env): Promise<Response | null> {
   }
 }
 
+/** Reads or continues one chat of the person, or returns null if the address is unknown. */
+async function chats(request: Request, env: Env, email: string): Promise<Response | null> {
+  const [, id] = new URL(request.url).pathname.match(/^\/api\/chats\/([\w-]{1,64})\/messages$/) ?? [];
+  if (!id) return null;
+  // The name holds the person, so nobody can reach another person's chat
+  const chat = env.CHAT.get(env.CHAT.idFromName(`${email}|${id}`));
+  if (request.method === "GET") return Response.json(await chat.history());
+  if (request.method !== "POST") return null;
+  try {
+    const body = await request.json<{ question: string; time_zone: string; incident?: string }>();
+    const stream = await chat.ask(body.question, { timeZone: body.time_zone, openIncident: body.incident });
+    return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
+  } catch (error) {
+    return refuse((error as Error).message);
+  }
+}
+
+/** Finds the part of the API that answers a request. */
+function route(request: Request, env: Env, email: string): Promise<Response | null> {
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith("/api/stream")) return stream(request, env);
+  if (pathname.startsWith("/api/chats")) return chats(request, env, email);
+  return incidents(request, env);
+}
+
 export default {
   /** Routes one request. */
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -79,10 +109,10 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/health") return Response.json({ status: "ok", environment: env.ENVIRONMENT });
     if (pathname === "/api/me") return Response.json({ email });
-    const reply = pathname.startsWith("/api/stream") ? await stream(request, env) : await incidents(request, env);
-    return reply ?? Response.json({ error: "not found" }, { status: 404 });
+    return (await route(request, env, email)) ?? Response.json({ error: "not found" }, { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
 
+export { Chat } from "./chat.ts";
 export { Simulator } from "./simulator.ts";
 export { Window } from "./window.ts";

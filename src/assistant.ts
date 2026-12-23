@@ -1,6 +1,6 @@
 /** Answers questions with Llama, which may look things up with the read-only tools. */
 import { type Database, readOnly } from "./queries.ts";
-import type { IncidentPage } from "./shared.ts";
+import type { IncidentPage, ToolUse } from "./shared.ts";
 import { type Context, localDate, runTool, TOOLS } from "./tools.ts";
 
 export const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
@@ -12,7 +12,7 @@ export interface Turn {
 }
 
 /** A piece of a reply. `response` is text, as in Workers AI streams. */
-export type Piece = { response: string } | { incidents: IncidentPage } | { neurons: number };
+export type Piece = { response: string } | ToolUse | { incidents: IncidentPage } | { neurons: number };
 
 /** The part of Workers AI that the assistant uses. */
 export interface TextModel {
@@ -62,7 +62,10 @@ export async function* answer(
   const view = readOnly(db);
   const recent = turns.slice(-TURNS_SENT - 1);
   while (recent[0]?.role === "assistant") recent.shift();
-  const messages: object[] = [{ role: "system", content: instructions(context, openIncident) }, ...recent];
+  const messages: object[] = [
+    { role: "system", content: instructions(context, openIncident) },
+    ...recent.map(({ role, content }) => ({ role, content })),
+  ];
   const done = new Set<string>();
   let neurons = 0;
   for (let round = 0, mayCall = true; ; round++) {
@@ -85,6 +88,7 @@ export async function* answer(
     messages.push({ role: "assistant", content: "", tool_calls: calls });
     let repeated = true;
     for (const call of calls) {
+      yield { tool: call.function.name, input: call.function.arguments };
       const key = `${call.function.name} ${call.function.arguments}`;
       repeated &&= done.has(key);
       const result = await runTool(view, call.function.name, parseArguments(call.function.arguments), context);

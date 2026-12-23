@@ -9,6 +9,7 @@ export default defineConfig({
         // The backend runs in the same runtime as on Cloudflare
         plugins: [
           cloudflareTest(async () => ({
+            remoteBindings: false, // tests never reach the real LLM, and need no sign-in
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
               bindings: { MIGRATIONS: await readD1Migrations("./migrations") },
