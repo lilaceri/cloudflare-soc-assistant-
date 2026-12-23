@@ -92,3 +92,13 @@ export interface ChatHistory {
   messages: ChatMessage[];
   answering: boolean;
 }
+
+/** Why an incident was flagged. */
+export interface Explanation {
+  explanation: string;
+  /** The LLM's guess at the specific attack type. It never affects the severity. */
+  suggested_type: string | null;
+  /** IDs of the evidence that the explanation rests on. */
+  cited: string[];
+  written_by: "llm" | "template";
+}

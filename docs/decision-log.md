@@ -31,3 +31,4 @@
 | 2026-12-23 | Keep the assistant inside the backend Worker, and give it a view of the database that only accepts single `SELECT` statements | Accepted | Follows the owner's choice of the simple path. The HLD's separate Query API can come later without changing the tools |
 | 2026-12-23 | Log questions, tool calls and answers in each chat's own Durable Object | Accepted | The HLD keeps each chat there in full. The hash-linked audit log (S2.4) comes later, as the owner ordered |
 | 2026-12-23 | Test the plain JavaScript chat panel with `happy-dom` | Accepted | It needs a page to run in. The package is a 20 MB development dependency and is not shipped |
+| 2026-12-23 | Clear an incident's explanation when new alerts raise its score, and never save the template | Accepted | The saved text then always matches the stored reasons, and a short LLM failure does not stick |

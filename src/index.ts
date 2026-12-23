@@ -1,6 +1,8 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
+import type { TextModel } from "./assistant.ts";
 import type { Chat } from "./chat.ts";
+import { explainIncident } from "./explain.ts";
 import { identify } from "./identity.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
@@ -30,9 +32,14 @@ export interface Env {
 
 const refuse = (error: string) => Response.json({ error }, { status: 400 });
 
-/** Answers requests to read incidents, or returns null if the address is unknown. */
+/** Answers requests to read or explain incidents, or returns null if the address is unknown. */
 async function incidents(request: Request, env: Env): Promise<Response | null> {
   const { pathname, searchParams } = new URL(request.url);
+  const [, explained] = pathname.match(/^\/api\/incidents\/([\w-]+)\/explanation$/) ?? [];
+  if (explained && request.method === "POST") {
+    const explanation = await explainIncident(env.AI as unknown as TextModel, env.DB, explained);
+    return explanation && Response.json(explanation);
+  }
   if (request.method !== "GET") return null;
   if (pathname === "/api/incidents") {
     const [from, to] = ["from", "to"].map((name) => (searchParams.has(name) ? Number(searchParams.get(name)) : undefined));

@@ -69,7 +69,7 @@ export async function saveAlerts(
       writes.push(
         db
           .prepare(
-            `UPDATE incidents SET score = ?, reasons = ?, severity = CASE status WHEN 'new' THEN ? ELSE severity END,
+            `UPDATE incidents SET score = ?, reasons = ?, explanation = NULL, suggested_type = NULL, severity = CASE status WHEN 'new' THEN ? ELSE severity END,
              revision = revision + 1, updated_at = ? WHERE id = ?`,
           )
           .bind(highest.score, reasons, raised, now, id),

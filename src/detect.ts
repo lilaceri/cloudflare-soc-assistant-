@@ -28,7 +28,7 @@ const GROUPS: Record<Exclude<AttackGroup, "login_abuse">, Feature[]> = {
 };
 /** Failed logins that mean login abuse. The model counts them as errors too, so its reasons cannot tell. */
 const FAILED_LOGINS = 3;
-const START: Record<AttackGroup, Severity> = {
+export const BASE_SEVERITY: Record<AttackGroup, Severity> = {
   suspicious_input: "high",
   login_abuse: "medium",
   high_volume: "medium",
@@ -70,7 +70,7 @@ export function explain(model: Model, row: number[]): { group: AttackGroup; reas
 
 /** Returns the severity set by the owner's rules: a starting level per group, raised once for a very high score. */
 export function severityOf(group: AttackGroup, score: number): Severity {
-  return SEVERITIES[SEVERITIES.indexOf(START[group]) + (score >= RAISE_FROM ? 1 : 0)];
+  return SEVERITIES[SEVERITIES.indexOf(BASE_SEVERITY[group]) + (score >= RAISE_FROM ? 1 : 0)];
 }
 
 /** Returns an alert for every flagged window that ends after `after` and no later than `until`. */

@@ -67,3 +67,28 @@ test("a detection delay is shown", () => {
   expect(controls(status(true))).not.toContain("Detection delayed");
   expect(controls(status(true, true))).toContain("Detection delayed");
 });
+
+test("the details show the explanation, with links to its evidence and the suggested type", () => {
+  const evidence = [{ id: "INC-1-5000", created_at: 0, requests: [{ method: "POST", path: "/login", status: 401 }] }];
+  const explanation = {
+    explanation: "Nine <b>logins</b> failed.",
+    suggested_type: "password_spraying",
+    cited: ["INC-1-5000"],
+    written_by: "llm" as const,
+  };
+  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} explanation={explanation} />);
+  expect(html).toContain("Nine &lt;b&gt;logins&lt;/b&gt; failed.");
+  expect(html).toContain('href="#INC-1-5000"');
+  expect(html).toContain('id="INC-1-5000"');
+  expect(html).toContain("password spraying");
+  expect(html).toContain("Written by Llama");
+  const template = renderToStaticMarkup(
+    <IncidentDetail
+      incident={incident}
+      evidence={evidence}
+      explanation={{ ...explanation, suggested_type: null, written_by: "template" }}
+    />,
+  );
+  expect(template).not.toContain("Written by Llama");
+  expect(renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} />)).toContain("Writing the explanation");
+});

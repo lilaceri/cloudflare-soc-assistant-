@@ -85,3 +85,10 @@ test("evidence stays within its limit", async () => {
   expect(size).toBeGreaterThan(EVIDENCE_LIMIT / 2);
   expect(size).toBeLessThanOrEqual(EVIDENCE_LIMIT);
 });
+
+test("a higher score clears the explanation, because its reasons have changed", async () => {
+  await detect(failedLogins(4));
+  await DB.prepare("UPDATE incidents SET explanation = 'Four logins failed.', suggested_type = 'Brute force'").run();
+  await detect([...failedLogins(4), ...failedLogins(20, 6_000)], 5_000);
+  expect(await incidents()).toMatchObject([{ explanation: null, suggested_type: null }]);
+});

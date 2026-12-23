@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { call, type Evidence, type Incident, type IncidentPage, type StreamStatus } from "./api";
+import { call, type Evidence, type Explanation, type Incident, type IncidentPage, type StreamStatus } from "./api";
 import { type ChatPanel, openChat } from "./chat";
 import { startOfDay, words } from "./format";
 import { IncidentDetail } from "./IncidentDetail";
@@ -14,7 +14,7 @@ const STATUSES = ["new", "in_progress", "escalated", "closed"];
 export function App() {
   const [status, setStatus] = useState<StreamStatus>();
   const [page, setPage] = useState<IncidentPage>();
-  const [detail, setDetail] = useState<{ incident: Incident; evidence: Evidence[] }>();
+  const [detail, setDetail] = useState<{ incident: Incident; evidence: Evidence[]; explanation?: Explanation }>();
   const [filter, setFilter] = useState({ day: "today", severity: "", status: "" });
   const [error, setError] = useState("");
 
@@ -59,7 +59,12 @@ export function App() {
   /** Loads the selected incident. */
   const select = (id: string) =>
     Promise.all([call<Incident>(`/incidents/${id}`), call<Evidence[]>(`/incidents/${id}/evidence`)])
-      .then(([incident, evidence]) => setDetail({ incident, evidence }))
+      .then(async ([incident, evidence]) => {
+        setDetail({ incident, evidence });
+        const explanation = await call<Explanation>(`/incidents/${id}/explanation`, {});
+        // Another incident may have been opened in the meantime
+        setDetail((now) => (now?.incident === incident ? { ...now, explanation } : now));
+      })
       .catch((problem: Error) => setError(problem.message));
   selectRef.current = select;
   /** Returns a menu that sets one part of the filter. */
@@ -92,7 +97,7 @@ export function App() {
             {menu("status", STATUSES)}
           </div>
           {page && <IncidentList page={page} selected={detail?.incident.id} onSelect={select} />}
-          {detail && <IncidentDetail incident={detail.incident} evidence={detail.evidence} />}
+          {detail && <IncidentDetail {...detail} />}
         </section>
         <section className="chat-container" aria-label="Assistant" ref={chatPlace} />
       </main>

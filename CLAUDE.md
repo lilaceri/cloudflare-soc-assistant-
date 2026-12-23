@@ -77,6 +77,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - Secrets are removed at ingest after the payload is measured, so stored events carry `payload`.
 - `assets/` is ignored by Git. `npm run assets` fills it from `models/` and `data/full/`, so run `generate.py` and `detector_eval.export` first. Never copy labels into it.
 - **Assistant:** `chat.ts` (one Durable Object per person and chat; `idFromName` holds the person, so chats are private) → `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
+- `explain.ts` writes explanations. Keep its check that every cited evidence ID exists; Llama does sometimes invent one.
 - `SIGN_IN` is `off` in `wrangler.jsonc`, so everyone is `SHARED_ANALYST`. Take the person from `identify()`, so that Access can be switched on later.
 - `migrations/` holds the D1 schema. Never edit a migration that has been pushed; add a new one. Every backend test file starts with all migrations applied to an empty database.
 - `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.

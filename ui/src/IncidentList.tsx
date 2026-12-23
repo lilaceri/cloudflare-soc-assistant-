@@ -36,7 +36,7 @@ export function IncidentList({
               <td>{incident.client_ip}</td>
               <td>
                 {words(incident.attack_type)}
-                {incident.suggested_type && <small>{` possibly ${incident.suggested_type}`}</small>}
+                {incident.suggested_type && <small>{` possibly ${words(incident.suggested_type)}`}</small>}
               </td>
               <td>
                 <span className={`severity ${incident.severity}`}>{incident.severity}</span>

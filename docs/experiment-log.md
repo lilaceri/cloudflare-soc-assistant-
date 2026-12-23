@@ -2,6 +2,14 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E10. The assistant with the real Llama 3.3, 2026-12-23
+
+- **Question:** are answers and explanations fast, cheap and correct enough?
+- **Method:** run locally with real Workers AI calls. Four chat questions, then explanations of up to four incidents, repeated three times.
+- **Chat:** the right tools were called each time. The first text took 1.4 to 4.3 s, and each question used 58 to 115 neurons of the 10,000 a day. Asked to close an incident, it said that the analyst must do it.
+- **Explanations:** 2.6 to 5.4 s. Without a fixed list of evidence IDs, 2 of 13 replies fell back to the template, because Llama cited evidence that does not exist. With the list in the reply format, all 12 were usable.
+- **Suggested types:** specific and plausible for path traversal, credential stuffing, object ID enumeration and SQL injection. They vary between runs: 2 of the last 12 had none. This is a small check on a few incidents, not an accuracy measurement.
+
 ## E9. Which injected scenarios are detected, 2026-12-23
 
 - **Question:** what does each "inject" scenario do in the live path?
