@@ -11,3 +11,6 @@
 | 2026-12-23 | Keep the exported model out of Git | Accepted | Project rule: no weights in Git. One command rebuilds it, and its version includes a hash of its numbers |
 | 2026-12-23 | Round the alert threshold up slightly | Accepted | 28 normal validation clients tie exactly at the budget limit, so a tiny rounding difference could make them all alert |
 | 2026-12-23 | Host the UI on Cloudflare Pages, with a separate backend Worker | Accepted by the owner | The owner's choice. Cloudflare recommends Workers static assets for new projects |
+| 2026-12-23 | Text chat only, without voice | Accepted by the owner | Voice adds latency and cost without helping evidence review |
+| 2026-12-23 | Show each chat only to its owner, including chats linked to an incident | Accepted by the owner | The owner's choice, in place of the proposal to share incident chats with the team |
+| 2026-12-23 | Keep raw traffic for 7 days and everything else for 6 months | Accepted by the owner | The owner's choice, in place of the proposed 1 year for chats, evidence and audit |
