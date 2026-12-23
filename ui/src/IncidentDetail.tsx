@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { ChatSummary, Evidence, Explanation, Incident } from "./api";
 import { words } from "./format";
 
@@ -21,9 +21,11 @@ export function IncidentDetail({
 }) {
   const { evaluation } = incident;
   const metrics = (["precision", "recall", "f1"] as const).filter((name) => name in evaluation);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.scrollIntoView({ block: "nearest" }), [incident.id]);
   return (
     <section className="detail">
-      <h2>{`${incident.id}: ${words(incident.attack_type)}`}</h2>
+      <h2 ref={heading}>{`${incident.id}: ${words(incident.attack_type)}`}</h2>
       <p>
         {[
           `Severity ${incident.severity}`,

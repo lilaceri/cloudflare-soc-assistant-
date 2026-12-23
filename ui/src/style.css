@@ -74,6 +74,19 @@ td {
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
+.incident-list {
+  max-height: 40vh;
+  margin-top: 0.75rem;
+  overflow-y: auto;
+}
+.incident-list table {
+  margin-top: 0;
+}
+.incident-list th {
+  position: sticky;
+  top: 0;
+  background: white;
+}
 [aria-selected="true"] {
   background: #fff2e6;
 }

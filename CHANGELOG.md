@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Fixed incidents that seemed not to open: with a long list, the details appeared far below it. The list now scrolls by itself, and opened details are brought into view.
 - Added an example history of two weeks: 24 incidents that the detector really found in recorded traffic, with decisions by "Example analysts" and texts that Llama wrote once (S10.1).
 - Added the reset, for the owner only: it deletes everything and restores the example history, also in the graph. It needs the secret `RESET_PASSWORD` (S10.1).
 - Llama now sees the user agents behind an incident, knows more attack names, and is told that a user agent proves nothing. A tool call that it writes into its answer is run instead of shown.

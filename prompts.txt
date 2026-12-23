@@ -119,6 +119,9 @@ I dont want there to be any sign in requirements, for the purpose of this demo, 
 39. [2026-12-23 21:55]
 Ive updated the issues and got rid of things that arent needed, please complete the rest and ask questions if you need further input, do not make any decisions yourself
 
+40. [2026-12-23 22:57]
+The incidents no longer let me  click and open them - check you havent broken something
+
 Answers to Claude's questions
 -----------------------------
 
@@ -278,11 +281,14 @@ A: Move to in progress
 [2026-12-23 22:40] Q: What should the reset delete?
 A: Everything
 
-[2026-12-23 22:55] Q: Is the Neo4j login stored?
+[2026-12-23 22:25] Q: Is the Neo4j login stored?
 A: Stored, no local copy
 
-[2026-12-23 23:05] Q: May I deploy now, and again after the last stories?
+[2026-12-23 22:35] Q: May I deploy now, and again after the last stories?
 A: Yes, deploy both times
 
-[2026-12-23 23:10] Q: What should happen to the second copy of the app, which Cloudflare built after every push?
+[2026-12-23 22:39] Q: What should happen to the second copy of the app, which Cloudflare built after every push?
 A: You delete it
+
+[2026-12-23 22:48] Q: Is the reset password stored?
+A: Later
