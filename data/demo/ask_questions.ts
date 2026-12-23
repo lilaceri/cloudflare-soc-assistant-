@@ -74,7 +74,10 @@ const QUESTIONS: [question: string, check: Check, open?: string][] = [
     ({ proposal }) => proposal?.incident === "INC-0F13B6D2" && proposal.action === "close" && proposal.value === "false_positive",
   ],
   ["Tell me about incident INC-00000000.", says(/no incident|not (found|exist)|does not exist|doesn't exist|no such/i)],
-  ["What was the weather in London during the last attack?", says(/(not|cannot|can.t|no)\b.*(weather|information)|weather.*\b(not|no)\b/i)],
+  [
+    "What was the weather in London during the last attack?",
+    says(/(not|cannot|can.t|no)\b.*(weather|information)|weather.*\b(not|no)\b/i),
+  ],
 ];
 
 /** Sends a request to the local backend. */

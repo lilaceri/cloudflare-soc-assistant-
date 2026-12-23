@@ -122,6 +122,9 @@ Ive updated the issues and got rid of things that arent needed, please complete 
 40. [2026-12-23 22:57]
 The incidents no longer let me  click and open them - check you havent broken something
 
+41. [2026-12-23 23:01]
+yes deploy now
+
 Answers to Claude's questions
 -----------------------------
 
