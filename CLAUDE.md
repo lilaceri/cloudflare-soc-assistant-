@@ -41,6 +41,8 @@ The Cloudflare application needs its npm packages (`npm ci`). To change packages
 npm test                        # all TypeScript tests
 npx vitest run -t "NAME"        # one TypeScript test
 npm run build                   # build the UI into ui/dist/
+npm run check                   # Biome and type checks; npx biome check --write . fixes formatting
+npm run deploy                  # check, test, build and deploy to the demo environment
 npm run dev                     # local environment: UI on localhost:8788, backend on localhost:8787
 ```
 

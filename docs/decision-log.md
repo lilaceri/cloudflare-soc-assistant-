@@ -18,3 +18,5 @@
 | 2026-12-23 | Go ahead on free plans | Accepted by the owner | Llama 3.3, scoring in a DO and Neo4j access all passed (S1.1 to S1.3) |
 | 2026-12-23 | Write the chat page in plain HTML, CSS and JavaScript like Cloudflare's `llm-chat-app-template`, and the other screens in React | Accepted by the owner | The owner's choice |
 | 2026-12-23 | Link the Pages UI to the backend Worker with a service binding | Accepted by the owner | The Worker then needs no public address |
+| 2026-12-23 | Run tests in GitHub Actions and deploy by hand | Accepted by the owner | No Cloudflare token needs to be stored on GitHub |
+| 2026-12-23 | Lint and format TypeScript with Biome | Accepted by the owner | One package with little setup |
