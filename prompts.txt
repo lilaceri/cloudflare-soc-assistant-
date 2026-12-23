@@ -159,3 +159,15 @@ A: Biome
 
 [2026-12-23 17:27] Q: Which demo name, and may I deploy it now?
 A: soc-assistant, deploy
+
+[2026-12-23 17:47] Q: How should analysts sign in through Cloudflare Access?
+A: GitHub
+
+[2026-12-23 17:47] Q: How long should a sign-in last?
+A: 24 hours
+
+[2026-12-23 17:47] Q: Local development has no signed-in user. What should the backend do there?
+A: Fixed test user
+
+[2026-12-23 17:47] Q: How should ingest and its separate credential be built?
+A: Separate Worker, token

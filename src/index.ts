@@ -1,17 +1,25 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
+import { identify } from "./identity.ts";
+
 /** Bindings and settings from wrangler.jsonc. */
 export interface Env {
   /** `demo`, or `local` during development. */
   ENVIRONMENT: string;
+  /** Name of the Cloudflare Access team, as in NAME.cloudflareaccess.com. */
+  ACCESS_TEAM: string;
+  /** The Access application's audience tag. */
+  ACCESS_AUDIENCE: string;
 }
 
 export default {
   /** Routes one request. */
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (new URL(request.url).pathname === "/api/health") {
-      return Response.json({ status: "ok", environment: env.ENVIRONMENT });
-    }
+    const email = await identify(request, env);
+    if (!email) return Response.json({ error: "sign in first" }, { status: 401 });
+    const { pathname } = new URL(request.url);
+    if (pathname === "/api/health") return Response.json({ status: "ok", environment: env.ENVIRONMENT });
+    if (pathname === "/api/me") return Response.json({ email });
     return Response.json({ error: "not found" }, { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
