@@ -10,3 +10,4 @@
 | 2026-12-23 | Run TypeScript directly with Node's type stripping, called from Python | Accepted | One copy of the feature code, with no build step or npm packages |
 | 2026-12-23 | Keep the exported model out of Git | Accepted | Project rule: no weights in Git. One command rebuilds it, and its version includes a hash of its numbers |
 | 2026-12-23 | Round the alert threshold up slightly | Accepted | 28 normal validation clients tie exactly at the budget limit, so a tiny rounding difference could make them all alert |
+| 2026-12-23 | Host the UI on Cloudflare Pages, with a separate backend Worker | Accepted by the owner | The owner's choice. Cloudflare recommends Workers static assets for new projects |

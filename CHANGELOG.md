@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Chose Pages for the UI (S1.4).
 - Confirmed that a Worker can read and write Neo4j Aura Free over HTTPS, in about 25 ms per query (S1.3).
 - Confirmed that a Durable Object scores a full window at the planned rate in 5 to 8 ms of CPU on the free plan (S1.2).
 - Confirmed that Llama 3.3 works with tools on the free plan, at 316 neurons for a typical question (S1.1).

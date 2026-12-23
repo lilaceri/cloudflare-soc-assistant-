@@ -317,7 +317,7 @@ The audit log is append-only. It records each detection, model version, question
 
 ## 9. Open decisions
 
-1. **Pages or Workers for the UI?** The design uses Pages because it was requested. Cloudflare now recommends Workers static assets for new projects, and Pages cannot host DOs or bind to Workflows, so it needs a separate backend Worker. **I recommend Workers static assets if Pages is not mandatory.** Nothing else changes.
+1. **UI hosting: Pages (decided 2026-12-23).** Pages cannot host DOs or bind to Workflows, so the backend is a separate Worker.
 2. **Text chat only?** Realtime voice is left out because it adds latency and cost without helping evidence review.
 3. **Who can read a chat?** Proposed: chats linked to an incident are readable by the whole team, for audit. Other chats are visible only to their owner.
 4. **Is a supplier outside Cloudflare acceptable?** Neo4j Aura needs one. If everything must stay on Cloudflare, the same graph can be held as linked tables in D1. That is simpler and free at PoC size, but clumsier for questions that follow many connections.
