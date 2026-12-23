@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Chose the diversified, two-phase XGBoost + LR model as the detector and updated the HLD.
 - Added an evaluation of three additions to XGBoost + LR: diversified bases, two-phase interaction and dynamic re-weighting ([results](docs/ensemble-evaluation.md)).
 - Reduced the memory the detector comparisons need, by not keeping raw events. Results are unchanged.
 - Corrected the explanation of tied scores in the detector evaluation.

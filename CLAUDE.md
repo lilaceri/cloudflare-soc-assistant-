@@ -67,12 +67,12 @@ The planned flow is: Simulator DO → Ingest Worker → Window DO (60 s window, 
 - **D1 is the system of record.** Neo4j is a copy that can be rebuilt from D1. The LLM never writes graph queries, and incident status is always read from D1.
 - **Lists and counts come from the database, not from LLM text.**
 - **Traffic is untrusted input to the LLM**, because attackers control URLs and headers.
-- **Labels never reach the detector or the LLM.** Do not deploy `data/full/labels/`.
+- **Labels never reach the live detector or the LLM.** They are used offline for training and evaluation. Do not deploy `data/full/labels/`.
 - **Feature code exists once, in TypeScript**, and also prepares the Python training data. Models are trained in Python on a laptop, exported as a data file and scored inside the Window DO.
 - **The PoC must cost $0.** Free-plan limits shape the design: 10 ms CPU per Worker request (so heavy work goes in DOs), 100,000 DO row writes a day (so store each batch as one row, not one row per event), and 10,000 Workers AI neurons a day.
 - When the simulator is sped up, measure the 60 s window in simulated time.
 
-The HLD names an Isolation Forest as the behaviour detector, but the detector comparison found it the weakest of three. Check `docs/decision-log.md` for the current decision before starting on detection (S4.3, S4.4).
+The chosen detector is the diversified, two-phase XGBoost + LR model: `EnsembleXgbLr` with `Parts(diversify=True, two_phase=True)`, called D+T in `docs/ensemble-evaluation.md`. It replaces the Isolation Forest and the separate request model.
 
 ## Claude rules
 

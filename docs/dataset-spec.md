@@ -51,7 +51,7 @@ df = events.merge(labels, on="event_id")   # for evaluation only
 - Addresses come from `198.18.0.0/15` (reserved for testing), ASNs from the private range, and hosts end in `.example`.
 - Password fields already read `[redacted]`. Tests for the ingest redaction step (S3.3) need their own fake secrets.
 
-**Labels** are stored separately and must never reach the detector or the LLM:
+**Labels** are stored separately and must never reach the live detector or the LLM. They are used offline for training and evaluation:
 
 | Field | Values |
 |---|---|

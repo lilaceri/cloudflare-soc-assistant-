@@ -170,18 +170,23 @@ The detection pipeline creates incidents and adds repeat alerts to open ones aut
 
 ## 4. Data science
 
-- **Behaviour detector:** Isolation Forest on per-client window features, such as request rate, error ratio, distinct paths, timing regularity and user-agent changes.
-- **Request detector:** scores individual URLs and payloads on features such as length, entropy, special characters and encoding, plus a few named rules, e.g. SQL injection and path traversal.
+- **Detector:** a diversified XGBoost + LR model, chosen on 2026-12-23. It works on 17 features of each client's last 60 s, covering both behaviour and payloads, and replaces the separate behaviour and request models planned earlier.
+  - **Phase 1:** four small XGBoost models each give a score. Each trains on a different share of the non-attack traffic and its own view of the features: volume and timing, errors and logins, payload, or all of them.
+  - **Phase 2:** logistic regression combines the four scores and their pairwise products into one probability.
+- **Named rules** run beside the model for known payloads, e.g. SQL injection and path traversal, and for prompt injection, which the model does not detect.
+- **Threshold:** set on validation data from a budget of 10 normal clients alerted an hour.
+- **Measured on synthetic data**, without the named rules: precision 0.87, recall 0.84 and F1 0.85 for malicious events, with about 3 normal clients falsely alerted an hour. See the [ensemble evaluation](docs/ensemble-evaluation.md).
+- **Known weaknesses:** it finds 56% of attack runs of types it was not trained on. It flags every forgotten-password, authorised-scan and broken-link case in the tests, so analysts will see these as false positives.
 - **Reasons:** each alert stores its top features against the normal baseline, e.g. "error ratio 0.82, normal 0.03". The LLM explains these stored facts and does not invent its own.
 - **Metrics shown:** score, threshold, top features, model version, and precision, recall and false-positive rate from the last evaluation.
-- **Training:** done in Python on a laptop. The model is exported as a data file and deployed by a person as a new version.
+- **Training:** done in Python on a laptop, using normal traffic and labelled synthetic attacks. The model is exported as a data file of about 40 KB (estimate) and deployed by a person as a new version.
 - **Keeping training and live scoring identical:** the feature code exists once, in TypeScript, and also prepares the training data. An automated test checks that exported and Python models give the same scores.
 
 ### Simulated demo stream
 
-- **Content:** mostly normal traffic from many dummy clients, with incidents mixed in: path scanning, credential stuffing, SQL injection, path traversal and aggressive scraping. Attack payloads can come from the public CSIC 2010 dataset. CSIC 2010 alone is not enough: published work notes that it covers one site and one source computer, so it has no per-client behaviour to learn.
+- **Content:** mostly normal traffic from many dummy clients, with incidents mixed in: path scanning, credential stuffing, SQL injection, path traversal and aggressive scraping. Attack payloads are written for this project. The public CSIC 2010 dataset is kept only as a held-out payload test. It could not be the main dataset: published work notes that it covers one site and one source computer, so it has no per-client behaviour to learn.
 - **Repeatable:** a Python script generates the traffic once from a fixed seed. The files are deployed with the app, and the simulator restamps them with the current time as it plays them.
-- **Honest:** simulated traffic takes the same route as real traffic would. The labels saying which events are attacks are stored separately and used only for evaluation, never seen by the detector or the LLM.
+- **Honest:** simulated traffic takes the same route as real traffic would. The labels saying which events are attacks are stored separately. They are used offline for training and evaluation, and are never sent to the live detector or the LLM.
 - **Two modes:** a steady background stream (up to 2 hours per run), and an "inject incident" button that triggers a chosen scenario on cue.
 - **Seeded history:** about two weeks of earlier incidents, chats and decisions are preloaded and marked as demo data, so "have we seen this before?" works from the first minute.
 - **Reset:** one control restores the starting state, including the graph. It exists only in the demo environment, because it clears the audit log.
@@ -306,6 +311,7 @@ The audit log is append-only. It records each detection, model version, question
 | LLM output may not match the requested format | Validate, retry once, then use the template |
 | Neo4j Aura Free pauses after about 3 days without writes, and is deleted after 30 days paused | A daily scheduled write keeps it active; it can be rebuilt from D1 |
 | Graph and D1 disagree | D1 wins; the nightly check repairs the graph |
+| The detector misses new kinds of attack, because it learns from labelled examples | Keep the named rules, report results on unseen attack types separately, and retrain as new labelled examples arrive |
 | Too many alerts | Set the threshold from an agreed alerts-per-hour budget, and group repeats |
 | Scoring is down | Keep stored events in the DO, rescore on recovery, show "detection delayed" |
 

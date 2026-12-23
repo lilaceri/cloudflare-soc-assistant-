@@ -64,6 +64,9 @@ evaluate the current xgboost + LR approach with : (1) parallel training of multi
 21. [2026-12-23 16:16]
 Continue from where you left off.
 
+22. [2026-12-23 16:30]
+We will use the D&T xgboost-LR model for detections, please update HLD and push all commits
+
 Answers to Claude's questions
 -----------------------------
 
