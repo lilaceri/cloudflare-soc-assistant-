@@ -3,7 +3,7 @@ import { beforeAll, expect, test } from "vitest";
 import { identify, SHARED_ANALYST } from "./identity.ts";
 import type { Env } from "./index.ts";
 
-const demo: Env = { DB: {} as D1Database, ENVIRONMENT: "demo", SIGN_IN: "access", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
+const demo: Env = { ...({} as Env), ENVIRONMENT: "demo", SIGN_IN: "access", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
 const valid = { email: "ana@soc.example", iss: "https://team.cloudflareaccess.com", aud: "ui", exp: Date.now() / 1000 + 60 };
 let pair: CryptoKeyPair;
 let otherPair: CryptoKeyPair;

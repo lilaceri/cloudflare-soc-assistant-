@@ -1,9 +1,15 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
 import { identify } from "./identity.ts";
+import type { Simulator } from "./simulator.ts";
+import type { Window } from "./window.ts";
 
 /** Bindings and settings from wrangler.jsonc. */
 export interface Env {
+  /** The exported model and the recorded traffic. Not public. */
+  ASSETS: Fetcher;
+  WINDOW: DurableObjectNamespace<Window>;
+  SIMULATOR: DurableObjectNamespace<Simulator>;
   /** The system of record. */
   DB: D1Database;
   /** `demo`, or `local` during development. */
@@ -27,3 +33,6 @@ export default {
     return Response.json({ error: "not found" }, { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
+
+export { Simulator } from "./simulator.ts";
+export { Window } from "./window.ts";

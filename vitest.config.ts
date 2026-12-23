@@ -1,5 +1,6 @@
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-workers";
 import { defineConfig } from "vitest/config";
+import { writeTestAssets } from "./src/testing/assets.ts";
 
 export default defineConfig({
   test: {
@@ -9,7 +10,10 @@ export default defineConfig({
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: "./wrangler.jsonc" },
-            miniflare: { bindings: { MIGRATIONS: await readD1Migrations("./migrations") } },
+            miniflare: {
+              bindings: { MIGRATIONS: await readD1Migrations("./migrations") },
+              assets: { directory: writeTestAssets(), binding: "ASSETS" },
+            },
           })),
         ],
         test: { name: "backend", include: ["src/**/*.test.ts"], setupFiles: ["./src/testing/database.ts"] },

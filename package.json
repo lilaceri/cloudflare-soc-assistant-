@@ -6,11 +6,12 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "dev": "npm run build && (wrangler dev --var ENVIRONMENT:local --port 8787 & wrangler --cwd ui pages dev --port 8788 --inspector-port 9230)",
+    "dev": "npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --local && (wrangler dev --var ENVIRONMENT:local --port 8787 & wrangler --cwd ui pages dev --port 8788 --inspector-port 9230)",
     "build": "vite build ui",
     "test": "vitest run",
     "check": "biome check . && tsc -p . && tsc -p ui",
-    "deploy": "npm run check && npm test && npm run build && wrangler d1 migrations apply soc-assistant --remote && wrangler deploy && wrangler --cwd ui pages deploy --branch main"
+    "deploy": "npm run check && npm test && npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --remote && wrangler deploy && wrangler --cwd ui pages deploy --branch main",
+    "assets": "mkdir -p assets/stream assets/scenarios && cp models/detector.json assets/ && cp data/full/stream/test/*.gz assets/stream/ && cp data/full/scenarios/*.gz assets/scenarios/"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

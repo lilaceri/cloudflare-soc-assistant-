@@ -8,6 +8,12 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
+  // The model and recorded traffic, copied here by npm run assets. Never add labels.
+  "assets": { "directory": "./assets", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": {
+    "bindings": [{ "name": "WINDOW", "class_name": "Window" }, { "name": "SIMULATOR", "class_name": "Simulator" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Window", "Simulator"] }],
   "d1_databases": [{ "binding": "DB", "database_name": "soc-assistant", "database_id": "81552213-980c-4a3f-8198-3e82f249ab24" }],
   "vars": {
     "ENVIRONMENT": "demo", // npm run dev replaces this with "local"
