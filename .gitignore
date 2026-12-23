@@ -4,3 +4,4 @@ data/full/*
 __pycache__/
 # Third-party data: usage terms not confirmed, so keep it out of this public repo
 csic_database.csv
+data/csic/

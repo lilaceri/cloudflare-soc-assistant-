@@ -9,11 +9,11 @@ This dataset trains and tests the anomaly detector, and is replayed as the live 
 | Approach | Time | Storage | Ease of analysis | Verdict |
 |---|---|---|---|---|
 | **Simulated clients and attack templates** | Low. Work grows as O(n log n), because events are sorted by time | Any size | Exact labels with known causes | **Chosen** |
-| Public dataset (CSIC 2010) | Low | Fixed | No per-client behaviour to learn from | Not used |
+| Public dataset (CSIC 2010) | Low | Fixed | No per-client behaviour to learn from | Held-out payload test only (section 8) |
 | Real test site attacked with scanners | High: a site and tools to set up | Larger | Realistic, but harder to label | Later, as a realism check |
 | LLM-written logs | High per event | Any size | Unreliable timing and rates; hard to reproduce | Rejected |
 
-The HLD suggested taking payloads from CSIC 2010. Its website could not be reached when tried on 2026-12-23, so its usage terms are unconfirmed. This dataset uses its own short payloads instead.
+The HLD suggested taking payloads from CSIC 2010. Its website could not be reached when tried on 2026-12-23, so its usage terms are unconfirmed. This dataset uses its own short payloads instead, and a separately downloaded copy of CSIC is reserved as an external test.
 
 ## 2. File format
 
@@ -177,7 +177,43 @@ Both need only the Python standard library.
 
 **Use the sample to check the format, not to train or report metrics.** It has 2,302 normal, 257 benign-anomaly and 464 malicious events, so attacks are heavily over-represented, and each scenario runs only once.
 
-## 8. Limitations
+## 8. External held-out test: CSIC 2010
+
+CSIC 2010 is reserved for one final check of the **request detector**, on attacks this project did not write. It must not be used for training, choosing features, writing rules or the live stream.
+
+```bash
+python3 data/prepare_csic.py   # needs data/csic_database.csv
+```
+
+The source file and the output in `data/csic/` are ignored by Git, because the usage terms are unconfirmed.
+
+| What a detector needs | In CSIC? |
+|---|---|
+| Method, path, query, body | Yes |
+| Payload length, entropy, special characters, encoding | Yes, calculated from the query and body |
+| Client address, time, session behaviour | No. Session IDs are unique to each row and there are no timestamps |
+| Status, response size, duration | No |
+| Useful user agent | No: every row has the same one |
+| Attack type or OWASP category | No: only normal or anomalous |
+
+So it suits the request detector, and cannot test the behaviour detector at all.
+
+| File in `data/csic/` | Normal | Anomalous | Purpose |
+|---|---|---|---|
+| `calibration.ndjson.gz` | 4,868 | 0 | Setting the threshold for this site |
+| `test.ndjson.gz` | 4,776 | 15,964 | The held-out test, with labels in `labels.ndjson.gz` |
+
+The 61,065 source rows contain only 25,608 different requests, so repeats are merged.
+
+**Rules for using it**
+
+1. **Set the threshold again on the calibration file.** CSIC is a different shop with longer forms. Simple payload limits taken from our training data flagged 42% of its normal requests; limits from the calibration file flagged 1.2%.
+2. **Measure features on each parameter value, not the whole payload.** This transfers better: limits from our training data then flagged 8% of normal requests.
+3. **Do not use the HTTP method as a feature here.** `PUT` appears only on anomalous requests.
+4. **Report it separately, and do not expect high recall.** Some rows are labelled anomalous without an obvious attack, such as a misspelt parameter name. Simple recalibrated limits caught only 17% to 23%.
+5. **Run it once, at the end.** Tuning against the result would stop it being held out.
+
+## 9. Limitations
 
 - **Results will look better than on real traffic.** The UI should say so, as the HLD already requires.
 - **Payload rules look perfect here because the payloads are textbook examples.** Real attackers disguise theirs.

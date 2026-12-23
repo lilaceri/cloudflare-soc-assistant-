@@ -32,7 +32,8 @@ The two `check_*.py` scripts are the test suite. They print PASS/FAIL lines and 
 - Avoid shortcuts that reveal attackers without looking at behaviour. `check_full.py` tests combinations of `referer`, session ID and script user agent.
 - Training contains only normal and routine benign traffic. Sets must not share clients, and validation and test must not share payloads.
 - Use only reserved addresses (`198.18.0.0/15`), private ASNs and `.example` hosts.
-- `data/csic_database.csv` is third-party data with unconfirmed usage terms. It is ignored by Git; do not commit it, because the repository is public.
+- `data/csic_database.csv` (CSIC 2010) is reserved as a final held-out test for the request detector. Do not train on it, tune on it or write rules from it; see section 8 of the spec. `python3 data/prepare_csic.py` converts it into `data/csic/`.
+- The CSIC file and `data/csic/` have unconfirmed usage terms and are ignored by Git. Do not commit them, because the repository is public.
 
 ## Architecture rules from the HLD
 
@@ -49,3 +50,8 @@ The planned flow is: Simulator DO → Ingest Worker → Window DO (60 s window, 
 - When the simulator is sped up, measure the 60 s window in simulated time.
 
 A quick experiment recorded in the dataset spec found that an Isolation Forest alone misses loud floods and scans that per-feature limits catch. Read it before starting on detection (S4.3, S4.4).
+
+## Claude rules
+
+- Automatically commit changes to git using explicit and detailed commit messages
+- update prompts.txt file with each promot 
