@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added a readme with setup steps, results and known limits.
 - Llama now assesses an incident's traffic and recommends one named attack type, in explanations and in chat. This replaces the planned named rules (S4.4).
 - Removed per-client summaries from the plans: the detector scores the whole 60 s window (S4.1).
 - Added explanations: Llama explains an incident when it is first opened and may suggest a specific attack type. Cited evidence is checked, and a template is used if the LLM fails (S6.4).

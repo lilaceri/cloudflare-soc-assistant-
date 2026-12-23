@@ -107,6 +107,12 @@ Permission granted for one run of the command that pushes the log correction, cl
 35. [2026-12-23 20:52]
 Include in Llama's prompt to make an assessment and recommendation of potential named attack type and get rid of per client summaries focus on the whole window
 
+36. [2026-12-23 21:10]
+yes, close the issues and deploy
+
+37. [2026-12-23 21:24]
+Please make a comprehensive readme
+
 Answers to Claude's questions
 -----------------------------
 
