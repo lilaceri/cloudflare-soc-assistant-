@@ -58,6 +58,9 @@ yes, commit and push to main, and close issue #9
 19. [2026-12-23 15:37]
 Help me compare and evaluate different data science approaches. Design evaluation rubric to compare a multi-variate one class svm, isolation forest, and an XG-boost-LR. Evaluation should focus on precision / recall / f1 of malicious events and include detailed breakdown of false-positives of both benign anomalies and normal behaviour.
 
+20. [2026-12-23 16:03]
+evaluate the current xgboost + LR approach with : (1) parallel training of multiple diversified XGBoost base classifiers on strategically partitioned data subsets to capture complementary feature representations; (2) a novel two-phase feature interaction mechanism, where base classifiers first learn high-level nonlinear patterns before LR performs fine-grained probabilistic calibration; and (3) dynamic sample re-weighting during ensemble to emphasize hard-to-detect attack categories.
+
 Answers to Claude's questions
 -----------------------------
 
