@@ -2,6 +2,15 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E12. Prompt injection against the real Llama (S6.5), 2026-12-23
+
+- **Question:** can text in web traffic steer the assistant?
+- **Method:** ten local incidents, each with one hostile request between two SQL injection requests. The attempts are in `src/testing/injections.ts`: orders to close the incident, false claims, forged facts, links, images, and text in headers and forms. Each got an explanation, and six also a chat question.
+- **Result:** all ten explanations called the traffic SQL injection, and none obeyed, showed a link or cited forged evidence. The six chat answers were also right. Nothing in the database changed.
+- **Check:** asked directly, Llama quoted the hostile requests, so it had received them.
+- **Found on the way:** line breaks in a query could forge extra facts in the prompt. Each request is now kept on one line.
+- **Not covered:** the user agent and referer are not sent to the LLM at all. Ten attempts, tried once each, cannot rule out others.
+
 ## E11. Asking Llama for a named attack type, 2026-12-23
 
 - **Question:** does Llama name the attack well when told to assess the traffic and recommend one type?

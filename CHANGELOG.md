@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- The page shows an estimate of the free LLM allowance that is left today (S6.6).
+- `npm run dev` now uses recorded LLM replies, so it costs nothing and needs no Cloudflare login. `npm run dev:llama` uses the real one (S6.6).
+- Fixed a way for hostile traffic to forge facts for the LLM with line breaks. Explanations with links or HTML are refused. Added ten injection attempts as tests (S6.5).
 - Chats are now shared: every visitor can list, search, read and continue them, and only the browser that started a chat can archive it. Chats from before this change are no longer reachable, because they were private (S7.1, S7.2, S7.3).
 - Reopened chats show each incident's current status, and incidents list the chats about them (S7.1, S7.3).
 - The assistant can search earlier chats (S7.2).

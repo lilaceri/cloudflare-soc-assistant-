@@ -1,11 +1,13 @@
 /** The Chat Durable Object: one saved conversation, which every visitor can read and continue. */
 
 import { DurableObject } from "cloudflare:workers";
+import { addNeurons, noteIfUsedUp } from "./allowance.ts";
 import { answer, type TextModel } from "./assistant.ts";
 import { addToLog } from "./audit.ts";
 import { saveMessage } from "./history.ts";
 import type { Person } from "./identity.ts";
 import type { Env } from "./index.ts";
+import { languageModel } from "./llm.ts";
 import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, ToolUse } from "./shared.ts";
 
 /** What comes along with a question. */
@@ -25,7 +27,7 @@ export const QUESTION_LIMIT = 2_000;
 
 export class Chat extends DurableObject<Env> {
   /** The LLM. Tests replace it. */
-  ai: TextModel = this.env.AI as unknown as TextModel;
+  ai: TextModel = languageModel(this.env);
   private answering = false;
   private readonly sql = this.ctx.storage.sql;
 
@@ -87,12 +89,13 @@ export class Chat extends DurableObject<Env> {
       }
     } catch (error) {
       console.error("the assistant failed:", error);
-      const used = /4006|neurons/i.test(String(error));
+      const used = await noteIfUsedUp(this.env.DB, error);
       const reason = used
         ? "Today's free LLM allowance is used up. It resets at 00:00 UTC. Incidents and evidence still work."
         : "The assistant could not answer. Please ask again.";
       send(JSON.stringify({ error: reason }));
     }
+    await addNeurons(this.env.DB, detail.neurons).catch((error) => console.error("neurons not counted:", error));
     if (content || detail.lists.length || detail.chats.length) {
       const looked = detail.tools.flatMap(({ input }) => input.match(/INC-\w+/g) ?? []);
       await this.record("assistant", content, situation, looked, detail).catch((error) =>

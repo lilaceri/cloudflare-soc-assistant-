@@ -22,6 +22,7 @@
   "d1_databases": [{ "binding": "DB", "database_name": "soc-assistant", "database_id": "81552213-980c-4a3f-8198-3e82f249ab24" }],
   "vars": {
     "ENVIRONMENT": "demo", // npm run dev replaces this with "local"
+    "LLM": "llama", // npm run dev replaces this with "recorded", which costs nothing
     "SIGN_IN": "off", // everyone is one shared analyst; "access" requires a Cloudflare Access sign-in
     "ACCESS_TEAM": "soc-analysts",
     "ACCESS_AUDIENCE": ""

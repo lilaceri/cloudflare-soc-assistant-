@@ -33,7 +33,11 @@ test("the incident list and single incidents can be read", async () => {
 });
 
 test("the stream can be started, sped up, mixed with an attack and stopped", async () => {
-  expect(await (await api("/stream")).json()).toMatchObject({ simulator: { running: false }, window: { delayed: false } });
+  expect(await (await api("/stream")).json()).toMatchObject({
+    simulator: { running: false },
+    window: { delayed: false },
+    neurons_left: 10_000,
+  });
   expect(await (await post("/stream/start", { speed: 1 })).json()).toMatchObject({ running: true, speed: 1 });
   expect(await (await post("/stream/speed", { speed: 5 })).json()).toMatchObject({ speed: 5 });
   expect(await (await post("/stream/inject", { scenario: "brute_force" })).json()).toMatchObject({ injected: ["brute_force"] });

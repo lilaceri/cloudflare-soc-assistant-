@@ -45,7 +45,8 @@ npm run check                   # Biome and type checks; npx biome check --write
 npx wrangler d1 migrations apply soc-assistant --local   # update the local database; npm run deploy updates the demo
 npx wrangler d1 execute soc-assistant --local --file src/testing/test-data.sql   # load made-up records locally
 npm run deploy                  # check, test, build and deploy to the demo environment
-npm run dev                     # local environment: UI on localhost:8788, backend on localhost:8787
+npm run dev                     # local environment with recorded LLM replies: UI on localhost:8788, backend on localhost:8787
+npm run dev:llama               # the same with the real Llama, which uses the free allowance
 ```
 
 The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
@@ -78,6 +79,8 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - `assets/` is ignored by Git. `npm run assets` fills it from `models/` and `data/full/`, so run `generate.py` and `detector_eval.export` first. Never copy labels into it.
 - **Assistant:** `chat.ts` (one Durable Object per chat, public to all visitors; `history.ts` keeps the searchable copy in D1) → `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
 - `audit.ts` is the append-only log. Save an entry with every change to an incident, and never update or delete entries.
+- `llm.ts` chooses between Llama and recorded replies (`LLM` setting). Count neurons with `allowance.ts` after every LLM call.
+- Pass traffic to the LLM only through `trafficText`, which marks it as untrusted and keeps each request on one line. `testing/injections.ts` holds the attack attempts.
 - `explain.ts` writes explanations. Keep its check that every cited evidence ID exists; Llama does sometimes invent one.
 - `SIGN_IN` is `off` in `wrangler.jsonc`, so each browser is a visitor named from its random `x-visitor` ID. `Person.key` tells visitors apart and must never be sent to the page. Take the person from `identify()`, so that Access can be switched on later.
 - `migrations/` holds the D1 schema. Never edit a migration that has been pushed; add a new one. Every backend test file starts with all migrations applied to an empty database.

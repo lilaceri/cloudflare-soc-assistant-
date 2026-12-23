@@ -6,7 +6,8 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "dev": "npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --local && (wrangler dev --var ENVIRONMENT:local --port 8787 & wrangler --cwd ui pages dev --port 8788 --inspector-port 9230)",
+    "dev": "npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --local && (wrangler dev --local --var ENVIRONMENT:local --var LLM:recorded --port 8787 & wrangler --cwd ui pages dev --port 8788 --inspector-port 9230)",
+    "dev:llama": "npm run build && npm run assets && wrangler d1 migrations apply soc-assistant --local && (wrangler dev --var ENVIRONMENT:local --port 8787 & wrangler --cwd ui pages dev --port 8788 --inspector-port 9230)",
     "build": "vite build ui",
     "test": "vitest run",
     "check": "biome check . && tsc -p . && tsc -p ui",

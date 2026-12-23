@@ -1,11 +1,12 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
-import type { TextModel } from "./assistant.ts";
+import { neuronsLeft } from "./allowance.ts";
 import { addToLog } from "./audit.ts";
 import type { Chat } from "./chat.ts";
 import { explainIncident } from "./explain.ts";
 import { archiveChat, chatsAbout, listChats, withCurrentStatus } from "./history.ts";
 import { identify, type Person } from "./identity.ts";
+import { languageModel } from "./llm.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
 import type { Window } from "./window.ts";
@@ -24,6 +25,8 @@ export interface Env {
   DB: D1Database;
   /** `demo`, or `local` during development. */
   ENVIRONMENT: string;
+  /** `llama`, or `recorded` to use recorded replies during development. */
+  LLM: string;
   /** `off` lets everyone in, with a name for each browser. Anything else requires Cloudflare Access. */
   SIGN_IN: string;
   /** Name of the Cloudflare Access team, as in NAME.cloudflareaccess.com. */
@@ -39,7 +42,7 @@ async function incidents(request: Request, env: Env, person: Person): Promise<Re
   const { pathname, searchParams } = new URL(request.url);
   const [, explained] = pathname.match(/^\/api\/incidents\/([\w-]+)\/explanation$/) ?? [];
   if (explained && request.method === "POST") {
-    const explanation = await explainIncident(env.AI as unknown as TextModel, env.DB, explained);
+    const explanation = await explainIncident(languageModel(env), env.DB, explained);
     return explanation && Response.json(explanation);
   }
   if (request.method !== "GET") return null;
@@ -68,8 +71,12 @@ async function stream(request: Request, env: Env): Promise<Response | null> {
   const { pathname } = new URL(request.url);
   if (request.method === "GET" && pathname === "/api/stream") {
     const window = env.WINDOW.get(env.WINDOW.idFromName("live"));
-    const [simulatorStatus, windowStatus] = await Promise.all([simulator.status(), window.status()]);
-    return Response.json({ simulator: simulatorStatus, window: windowStatus, scenarios: SCENARIOS });
+    const [simulatorStatus, windowStatus, neurons_left] = await Promise.all([
+      simulator.status(),
+      window.status(),
+      neuronsLeft(env.DB),
+    ]);
+    return Response.json({ simulator: simulatorStatus, window: windowStatus, scenarios: SCENARIOS, neurons_left });
   }
   if (request.method !== "POST") return null;
   try {

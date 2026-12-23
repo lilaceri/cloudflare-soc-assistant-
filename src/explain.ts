@@ -1,4 +1,5 @@
 /** Explains why an incident was flagged, in plain language. */
+import { addNeurons, noteIfUsedUp } from "./allowance.ts";
 import { MODEL, type TextModel } from "./assistant.ts";
 import { BASE_SEVERITY } from "./detect.ts";
 import { getEvidence, getIncident } from "./queries.ts";
@@ -42,7 +43,7 @@ export async function explainIncident(ai: TextModel, db: D1Database, id: string)
   }
   const evidence = await getEvidence(db, id);
   try {
-    const written = await askModel(ai, incident, evidence.slice(-EVIDENCE_COUNT));
+    const written = await askModel(ai, db, incident, evidence.slice(-EVIDENCE_COUNT));
     // Not saved if new alerts or a person changed the incident in the meantime
     await db
       .prepare("UPDATE incidents SET explanation = ?, suggested_type = ?, cited = ? WHERE id = ? AND revision = ?")
@@ -50,13 +51,14 @@ export async function explainIncident(ai: TextModel, db: D1Database, id: string)
       .run();
     return written;
   } catch (error) {
+    await noteIfUsedUp(db, error);
     console.error("using the template explanation:", error);
     return template(incident, evidence);
   }
 }
 
 /** Asks the LLM for an explanation. Throws if the reply cannot be used. */
-async function askModel(ai: TextModel, incident: Incident, evidence: Evidence[]): Promise<Explanation> {
+async function askModel(ai: TextModel, db: D1Database, incident: Incident, evidence: Evidence[]): Promise<Explanation> {
   const { attack_type, score, threshold, reasons } = incident;
   const facts = JSON.stringify({ broad_group: attack_type, score, alerts_above: threshold, reasons });
   const traffic = evidence.map((item) => `Evidence ${item.id}: ${trafficText(item.requests).slice(0, EVIDENCE_LENGTH)}`);
@@ -67,9 +69,11 @@ async function askModel(ai: TextModel, incident: Incident, evidence: Evidence[])
     ],
     max_tokens: 400,
     response_format: { type: "json_schema", json_schema: replyFormat(evidence.map((item) => item.id)) },
-  })) as { response: { explanation?: unknown; attack_type?: unknown; evidence_ids?: unknown } };
+  })) as { usage?: { neurons?: number }; response: { explanation?: unknown; attack_type?: unknown; evidence_ids?: unknown } };
+  await addNeurons(db, reply.usage?.neurons ?? 0);
   const { explanation, attack_type: type, evidence_ids: cited } = reply.response;
   if (typeof explanation !== "string" || !explanation.trim()) throw new Error("the LLM gave no explanation");
+  if (/https?:|\/\/|\]\(|<\w/i.test(explanation)) throw new Error("the LLM wrote a link or HTML");
   const known = new Set<unknown>(evidence.map((item) => item.id));
   const mentioned = explanation.match(/\bINC-\w+-\d+\b/g) ?? [];
   if (!Array.isArray(cited) || !cited.length || ![...cited, ...mentioned].every((id) => known.has(id))) {

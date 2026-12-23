@@ -17,6 +17,8 @@ export interface StreamStatus {
   simulator: SimulatorStatus;
   window: WindowStatus;
   scenarios: string[];
+  /** An estimate of today's free LLM allowance that is left. */
+  neurons_left: number;
 }
 
 /** Returns this browser's random ID, from which the backend makes the visitor's name. */

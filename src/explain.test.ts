@@ -1,5 +1,6 @@
 import { env as bindings, SELF } from "cloudflare:test";
 import { expect, test } from "vitest";
+import { neuronsLeft } from "./allowance.ts";
 import type { TextModel } from "./assistant.ts";
 import { explainIncident } from "./explain.ts";
 import type { Env } from "./index.ts";
@@ -34,7 +35,7 @@ function fixedAi(reply: unknown) {
     async run(_model, input) {
       inputs.push(input);
       if (reply instanceof Error) throw reply;
-      return { response: reply };
+      return { response: reply, usage: { neurons: 40 } };
     },
   };
   return { ai, inputs };
@@ -58,6 +59,12 @@ test("the LLM's explanation and suggested type are saved, and it is asked only o
   expect(await explainIncident(ai, DB, id)).toEqual(expected);
   expect(inputs).toHaveLength(1);
   expect(await getIncident(DB, id)).toMatchObject({ suggested_type: "Password spraying", severity: "medium", revision: 1 });
+});
+
+test("the neurons of an explanation are counted, even if it cannot be used", async () => {
+  const before = await neuronsLeft(DB);
+  await explainIncident(fixedAi("nonsense").ai, DB, await addIncident());
+  expect(before - (await neuronsLeft(DB))).toBeCloseTo(40);
 });
 
 test("the LLM gets the stored facts, with the traffic marked as untrusted", async () => {

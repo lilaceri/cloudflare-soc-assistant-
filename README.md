@@ -91,7 +91,7 @@ Severity follows fixed rules:
 
 You need:
 - Node 22.6 or later, and Python 3 (tested with 3.10)
-- a free Cloudflare account, because Llama always runs on Cloudflare, even during local development
+- a free Cloudflare account, only if you want real answers from Llama. Otherwise recorded replies are used
 - about 1 GB of disk space
 
 ```bash
@@ -103,14 +103,17 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-eval.txt
 python3 data/generate.py
 .venv/bin/python -m detector_eval.export
 
-# 3. Sign in to Cloudflare, then start
-npx wrangler login
+# 3. Start with recorded LLM replies: free, and no Cloudflare account needed
 npm run dev
+
+# Or start with the real Llama
+npx wrangler login
+npm run dev:llama
 ```
 
 Open http://localhost:8788 and follow the steps under [Try it](#try-it).
 
-**Free allowance:** chat questions and new explanations use your account's 10,000 free Workers AI neurons a day. In local tests a chat question used 58 to 115. When the allowance runs out, detection, incidents and evidence keep working, and it resets at 00:00 UTC.
+**Free allowance:** with `npm run dev:llama` and on a deployed site, chat questions and new explanations use your account's 10,000 free Workers AI neurons a day. In local tests a chat question used 58 to 115. The page shows an estimate of what is left. When the allowance runs out, detection, incidents and evidence keep working, and it resets at 00:00 UTC.
 
 ## Deploy your own copy
 
@@ -152,7 +155,7 @@ The full dataset, the trained model and other generated files are not in Git. Th
 ## Security
 
 - **The assistant can only read.** Its view of the database refuses anything except a single `SELECT`.
-- **Traffic is treated as hostile.** Attackers control URLs and form text, so the LLM is told to treat them as data. The page shows them only as plain text, never as HTML.
+- **Traffic is treated as hostile.** Attackers control URLs and form text, so the LLM is told to treat them as data. The page shows all text as plain text, so links, images and HTML never work. Ten injection attempts against the real Llama had no effect, though a small test like this cannot prove that none ever will.
 - **Secrets are removed** before traffic is stored.
 - **History is tamper-evident.** Detections, questions, answers and evidence views go into a log whose entries are linked by hashes. A check finds altered or missing entries, except the newest ones. Someone with full database access could still rewrite the whole log.
 - **Training labels stay offline.** They never reach the live detector or the LLM.

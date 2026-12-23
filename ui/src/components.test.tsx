@@ -29,6 +29,7 @@ const status = (running: boolean, delayed = false): StreamStatus => ({
   simulator: { running, run: "r", clock: 65_000, speed: 1, injected: [] },
   window: { run: "r", clock: 65_000, scored: 60_000, delayed },
   scenarios: ["brute_force"],
+  neurons_left: 4_260,
 });
 const list = (page: Parameters<typeof IncidentList>[0]["page"]) =>
   renderToStaticMarkup(<IncidentList page={page} onSelect={() => undefined} />);
@@ -119,4 +120,10 @@ test("an incident lists the chats about it", () => {
   const chats = [{ id: "a", title: "Why was this flagged?", owner: "Analyst 4F2A", updated_at: 0, mine: true }];
   const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={[]} chats={chats} onChat={() => undefined} />);
   expect(html).toContain("Why was this flagged?");
+});
+
+test("the page shows the estimated LLM allowance that is left", () => {
+  expect(controls(status(true))).toContain("Llama allowance left today: about 42%");
+  expect(controls({ ...status(false), neurons_left: 0 })).toContain("used up until 00:00 UTC");
+  expect(controls({ ...status(false), neurons_left: 30 })).toContain("under 1%");
 });

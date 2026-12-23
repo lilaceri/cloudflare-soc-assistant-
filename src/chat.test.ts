@@ -1,5 +1,6 @@
 import { env as bindings, runInDurableObject, SELF } from "cloudflare:test";
 import { expect, test, vi } from "vitest";
+import { neuronsLeft } from "./allowance.ts";
 import type { Chat } from "./chat.ts";
 import { visitor } from "./identity.ts";
 import type { Env } from "./index.ts";
@@ -36,6 +37,13 @@ test("an answer is streamed as events, and saved with its question", async () =>
   });
 });
 
+test("the neurons of each answer are counted", async () => {
+  const { stub, situation } = await setUp(["Hello"]);
+  const before = await neuronsLeft(DB);
+  await read(await stub.ask("Hi", situation));
+  expect(before - (await neuronsLeft(DB))).toBeCloseTo(7);
+});
+
 test("tool calls and incident lists are saved with the answer", async () => {
   const { stub, situation } = await setUp([{ name: "list_incidents", args: { day: "today" } }], ["None today."]);
   await read(await stub.ask("What happened today?", situation));
@@ -68,6 +76,7 @@ test("if the LLM fails, the reader is told and the chat goes on", async () => {
   expect(failed).toContain("could not answer");
   expect(failed).not.toContain("secret detail");
   expect(await read(await stub.ask("Two", situation))).toContain("allowance");
+  expect(await neuronsLeft(DB)).toBe(0);
   expect(await read(await stub.ask("Three", situation))).toContain("Back");
 });
 

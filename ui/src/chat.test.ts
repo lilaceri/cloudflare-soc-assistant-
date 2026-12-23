@@ -105,7 +105,8 @@ test("a day without incidents says so", async () => {
 });
 
 test("text is never read as HTML", async () => {
-  const attack = '<img src=x onerror="alert(1)"><a href="https://evil.example">x</a>';
+  const attack =
+    '<img src=x onerror="alert(1)"><a href="https://evil.example">x</a> ![x](https://evil.example/y) [z](https://evil.example)';
   saved.messages = [message("user", attack)];
   reply = async () => streamed({ response: attack });
   await ask(attack);

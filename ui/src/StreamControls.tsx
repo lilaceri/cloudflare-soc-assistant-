@@ -6,12 +6,14 @@ import { minutes, words } from "./format";
 export function StreamControls({ status, onAction }: { status: StreamStatus; onAction: (path: string, body: object) => void }) {
   const [scenario, setScenario] = useState(status.scenarios[0]);
   const { running, clock, speed } = status.simulator;
+  const allowance = <small>{allowanceText(status.neurons_left)}</small>;
   if (!running) {
     return (
       <div className="controls">
         <button type="button" onClick={() => onAction("/stream/start", { speed: 1 })}>
           Start traffic
         </button>
+        {allowance}
       </div>
     );
   }
@@ -39,7 +41,17 @@ export function StreamControls({ status, onAction }: { status: StreamStatus; onA
         Inject
       </button>
       <span>{`Playing ${minutes(clock)}`}</span>
+      {allowance}
       {status.window.delayed && <strong role="alert">Detection delayed</strong>}
     </div>
   );
+}
+
+const FREE_NEURONS = 10_000;
+
+/** Says how much of today's free LLM allowance is left. */
+function allowanceText(left: number): string {
+  if (left <= 0) return "Llama's free allowance is used up until 00:00 UTC. Incidents and evidence still work.";
+  const percent = Math.floor((left / FREE_NEURONS) * 100);
+  return `Llama allowance left today: ${percent ? `about ${percent}%` : "under 1%"}`;
 }
