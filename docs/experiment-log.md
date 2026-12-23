@@ -2,6 +2,11 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E5. Llama 3.3 on the free plan (S1.1), 2026-12-23
+
+- **Question:** can a Workers Free account call Llama 3.3 with a tool, and how many neurons does a question use?
+- **Setup:** a throwaway Worker with a Workers AI binding, run on a laptop with `wrangler dev` and calling the real model. It was never deployed, and its code was not kept.
+
 ## E4. Exported detector 1.0.0, 2026-12-23
 
 - **Question:** how well does the exported D+T model perform on fresh data, and does TypeScript score it like Python?
