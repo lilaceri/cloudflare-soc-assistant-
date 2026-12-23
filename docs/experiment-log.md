@@ -6,6 +6,7 @@ Raw outputs are not stored in Git. Each entry says how to repeat it.
 
 - **Question:** can a Worker read and write a Neo4j Aura Free graph over HTTPS, and how fast?
 - **Database:** Aura Free in `eu-west-1`, chosen for a demo in the UK or Europe.
+- **Setup:** a throwaway Worker, deployed and then deleted along with its secrets. `npx wrangler secret bulk FILE --name WORKER` stores the credentials file that Aura provides, without showing its contents.
 
 ## E6. Scoring inside a Durable Object (S1.2), 2026-12-23
 
