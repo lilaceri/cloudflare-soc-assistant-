@@ -6,6 +6,10 @@ Raw outputs are not stored in Git. Each entry says how to repeat it.
 
 - **Question:** can a Workers Free account call Llama 3.3 with a tool, and how many neurons does a question use?
 - **Setup:** a throwaway Worker with a Workers AI binding, run on a laptop with `wrangler dev` and calling the real model. It was never deployed, and its code was not kept.
+- **Method:** "What incidents have happened today, and where should I start?", asked five times with one tool and two made-up incidents. At most two rounds each.
+- **Tool calls:** the first round made the right call, with the right date, all five times.
+- **Weakness:** in the second round, Llama called the same tool again in three of five runs, although it already had the result.
+- **Format:** send back the call from `choices[0].message.tool_calls`. The shorter `tool_calls` list in the same reply has no ID and is refused.
 
 ## E4. Exported detector 1.0.0, 2026-12-23
 
