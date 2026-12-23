@@ -1,10 +1,12 @@
 /** The Window Durable Object: holds the last 60 s of traffic and scores it every 5 s. */
+
 import { DurableObject } from "cloudflare:workers";
 import { findAlerts } from "./detect.ts";
 import { saveAlerts } from "./incidents.ts";
 import type { Env } from "./index.ts";
 import { cleanBatch, type StoredEvent } from "./ingest.ts";
 import type { Model } from "./score.ts";
+import type { WindowStatus } from "./shared.ts";
 
 /** Traffic from the simulator, up to a point on its clock. */
 export interface Batch {
@@ -13,16 +15,6 @@ export interface Batch {
   /** The simulator's clock in milliseconds. The batch holds all traffic since the previous batch. */
   clock: number;
   events: unknown[];
-}
-
-/** How far detection has got. */
-export interface WindowStatus {
-  run: string;
-  /** The simulator's clock at the last batch, and at the last scoring round. */
-  clock: number;
-  scored: number;
-  /** Whether the last scoring round failed. It is retried with the next one. */
-  delayed: boolean;
 }
 
 const WINDOW_MS = 60_000;

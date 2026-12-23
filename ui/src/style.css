@@ -1,0 +1,107 @@
+/* Colours and spacing follow Cloudflare's llm-chat-app-template */
+:root {
+  --primary: #f6821f;
+  --light: #f9fafb;
+  --border: #e5e7eb;
+  --text: #1f2937;
+  --muted: #6b7280;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+button,
+select {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+.link {
+  padding: 0;
+  border: 0;
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th,
+td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+[aria-selected="true"] {
+  background: #fff2e6;
+}
+.severity {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+.severity.critical {
+  background: #991b1b;
+  color: white;
+}
+.severity.high {
+  background: #fecaca;
+}
+.severity.medium {
+  background: #fde68a;
+}
+pre {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--light);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+small {
+  color: var(--muted);
+}
+[role="alert"] {
+  padding: 0 1rem;
+  color: #991b1b;
+}

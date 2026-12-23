@@ -2,6 +2,14 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E9. Which injected scenarios are detected, 2026-12-23
+
+- **Question:** what does each "inject" scenario do in the live path?
+- **Method:** scored each scenario file on its own with model `1.1.0+ae20df6d`. This shows detection of one recording each, not a detection rate.
+- **Detected:** 19 of 26 injectable scenarios, most within 5 to 15 s. The SQL injection one takes 40 s, because the attacker browses normally first.
+- **Not detected:** attacks `distributed_stuffing`, `prompt_injection`, `serialised_object`, `slow_scan` and `stock_hoarding`, and the harmless `broken_client_retry` and `flash_sale`.
+- **Speed:** on a laptop, an injected cross-site scripting attack became a visible incident in 4.2 s. The target is under 8 s.
+
 ## E8. Broad attack groups, 2026-12-23
 
 - **Question:** can fixed rules sort flagged clients into four broad groups?

@@ -1,0 +1,64 @@
+/** Types shared by the backend and the page. */
+
+/** One feature that raised the score, in natural units. */
+export interface Reason {
+  feature: string;
+  value: number;
+  normal: number;
+  /** How much the score would fall if this feature were normal. */
+  effect: number;
+}
+
+/** One line of the incident list. */
+export interface IncidentSummary {
+  id: string;
+  client_ip: string;
+  attack_type: string;
+  suggested_type: string | null;
+  severity: string;
+  status: string;
+  verdict: string | null;
+  score: number;
+  detected_at: number;
+}
+
+/** Everything stored about one incident, except its traffic. */
+export interface Incident extends IncidentSummary {
+  assignee: string | null;
+  threshold: number;
+  model_version: string;
+  /** The model's last evaluation, measured on synthetic data. */
+  evaluation: Record<string, number>;
+  reasons: Reason[];
+  explanation: string | null;
+  revision: number;
+  updated_at: number;
+}
+
+/** Requests saved as evidence. */
+export interface Evidence {
+  id: string;
+  created_at: number;
+  requests: Record<string, unknown>[];
+}
+
+/** How far detection has got. */
+export interface WindowStatus {
+  run: string;
+  /** The simulator's clock at the last batch, and at the last scoring round. */
+  clock: number;
+  scored: number;
+  /** Whether the last scoring round failed. It is retried with the next one. */
+  delayed: boolean;
+}
+
+/** What the simulator is doing. */
+export interface SimulatorStatus {
+  running: boolean;
+  run: string;
+  /** Milliseconds of traffic played so far. */
+  clock: number;
+  speed: number;
+  /** Scenarios injected in this run. */
+  injected: string[];
+}

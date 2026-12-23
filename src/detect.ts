@@ -1,19 +1,12 @@
 /** Turns traffic into alerts: scores each client's window, then explains, groups and rates what the model flagged. */
+
 import { buildWindows, FEATURES, type TrafficEvent } from "./features.ts";
 import { type Model, score } from "./score.ts";
+import type { Reason } from "./shared.ts";
 
 /** A broad kind of attack. */
 export type AttackGroup = "login_abuse" | "suspicious_input" | "scanning" | "high_volume";
 export type Severity = "low" | "medium" | "high" | "critical";
-
-/** One feature that raised the score, in natural units. */
-export interface Reason {
-  feature: string;
-  value: number;
-  normal: number;
-  /** How much the score would fall if this feature were normal. */
-  effect: number;
-}
 
 /** One client's window that the model flagged. */
 export interface Alert {

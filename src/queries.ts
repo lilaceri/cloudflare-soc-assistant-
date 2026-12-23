@@ -1,5 +1,5 @@
 /** Reads incidents. Nothing here can change them, so the assistant may use it too. */
-import type { Reason } from "./detect.ts";
+import type { Evidence, Incident, IncidentSummary } from "./shared.ts";
 
 /** What to list. Every part is optional. Times are milliseconds since 1970: from the start, up to but not including the end. */
 export interface IncidentFilter {
@@ -7,39 +7,6 @@ export interface IncidentFilter {
   to?: number;
   severity?: string;
   status?: string;
-}
-
-/** One line of the incident list. */
-export interface IncidentSummary {
-  id: string;
-  client_ip: string;
-  attack_type: string;
-  suggested_type: string | null;
-  severity: string;
-  status: string;
-  verdict: string | null;
-  score: number;
-  detected_at: number;
-}
-
-/** Everything stored about one incident, except its traffic. */
-export interface Incident extends IncidentSummary {
-  assignee: string | null;
-  threshold: number;
-  model_version: string;
-  /** The model's last evaluation, measured on synthetic data. */
-  evaluation: Record<string, number>;
-  reasons: Reason[];
-  explanation: string | null;
-  revision: number;
-  updated_at: number;
-}
-
-/** Requests saved as evidence. */
-export interface Evidence {
-  id: string;
-  created_at: number;
-  requests: Record<string, unknown>[];
 }
 
 /** The most incidents returned at once. The total is always exact. */

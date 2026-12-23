@@ -1,18 +1,9 @@
 /** The Simulator Durable Object: plays recorded traffic into the window as a live stream. */
+
 import { DurableObject } from "cloudflare:workers";
 import type { Env } from "./index.ts";
 import type { SentEvent } from "./ingest.ts";
-
-/** What the simulator is doing. */
-export interface SimulatorStatus {
-  running: boolean;
-  run: string;
-  /** Milliseconds of traffic played so far. */
-  clock: number;
-  speed: number;
-  /** Scenarios injected in this run. */
-  injected: string[];
-}
+import type { SimulatorStatus } from "./shared.ts";
 
 /** Scenarios that can be injected: attacks, then unusual but harmless traffic. */
 export const SCENARIOS = [
