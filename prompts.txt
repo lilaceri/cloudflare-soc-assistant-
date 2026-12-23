@@ -70,6 +70,9 @@ We will use the D&T xgboost-LR model for detections, please update HLD and push 
 23. [2026-12-23 16:31]
 change backlog/issues and close any that need closing
 
+24. [2026-12-23 16:33]
+yes, push to main
+
 Answers to Claude's questions
 -----------------------------
 
