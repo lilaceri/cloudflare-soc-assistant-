@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Only the design documents and the synthetic traffic dataset exist. The Cloudflare application (Workers, Durable Objects, UI, model training) is designed but not written, so there is no build, lint or deploy command yet.
+The design documents, the synthetic traffic dataset and an offline comparison of detectors exist. The Cloudflare application (Workers, Durable Objects, UI, exported model) is designed but not written, so there is no build or deploy command yet.
 
 - `HLD.md`: architecture, decisions and constraints. Section 9 lists decisions that are still open.
 - `BACKLOG.md`: the original plan. Stories (`S3.1` etc.) are also GitHub issues with the same title prefix. The two do not sync; progress is tracked in the issues.
@@ -12,7 +12,7 @@ Only the design documents and the synthetic traffic dataset exist. The Cloudflar
 
 ## Commands
 
-Python 3 standard library only; run from the repository root.
+Run everything from the repository root. The dataset scripts need only the Python 3 standard library.
 
 ```bash
 python3 data/generate.py               # build the full dataset into data/full/ (a few seconds)
@@ -21,7 +21,18 @@ python3 data/sample/make_sample.py     # rebuild the small committed sample
 python3 data/sample/check_sample.py    # check the sample
 ```
 
-The two `check_*.py` scripts are the test suite. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
+The detector comparison has its own environment and a pytest suite:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-eval.txt
+.venv/bin/python -m pytest --doctest-modules tests detector_eval                     # all tests and doctests
+.venv/bin/python -m pytest tests/test_metrics.py::test_group_max                     # one test
+.venv/bin/python -m mypy --strict --ignore-missing-imports detector_eval             # types
+ruff check --line-length 130 detector_eval tests                                     # lint; ruff is not in the requirements file
+.venv/bin/python -m detector_eval                                                    # run it; needs data/full/
+```
+
+The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
 
 ## Dataset code
 
@@ -34,6 +45,13 @@ The two `check_*.py` scripts are the test suite. They print PASS/FAIL lines and 
 - Use only reserved addresses (`198.18.0.0/15`), private ASNs and `.example` hosts.
 - `data/csic_database.csv` (CSIC 2010) is reserved as a final held-out test for the request detector. Do not train on it, tune on it or write rules from it; see section 8 of the spec. `python3 data/prepare_csic.py` converts it into `data/csic/`.
 - The CSIC file and `data/csic/` have unconfirmed usage terms and are ignored by Git. Do not commit them, because the repository is public.
+
+## Detector comparison
+
+- `docs/detector-evaluation.md` holds the rubric (sections 1 to 5, fixed before any run) and the results. Do not change the rubric to suit a result.
+- In `detector_eval/`, each client window becomes one row of `FEATURES`. Every detector returns one score per window, each event takes the highest score of the windows containing it, and all thresholds and metrics work on those event scores.
+- The test set has been used. Tune on validation only.
+- This is a Python experiment, not the production feature code.
 
 ## Architecture rules from the HLD
 
@@ -49,7 +67,7 @@ The planned flow is: Simulator DO → Ingest Worker → Window DO (60 s window, 
 - **The PoC must cost $0.** Free-plan limits shape the design: 10 ms CPU per Worker request (so heavy work goes in DOs), 100,000 DO row writes a day (so store each batch as one row, not one row per event), and 10,000 Workers AI neurons a day.
 - When the simulator is sped up, measure the 60 s window in simulated time.
 
-A quick experiment recorded in the dataset spec found that an Isolation Forest alone misses loud floods and scans that per-feature limits catch. Read it before starting on detection (S4.3, S4.4).
+The HLD names an Isolation Forest as the behaviour detector, but the detector comparison found it the weakest of three. Check `docs/decision-log.md` for the current decision before starting on detection (S4.3, S4.4).
 
 ## Claude rules
 
