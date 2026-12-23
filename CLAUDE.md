@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-The design documents, the synthetic traffic dataset and an offline comparison of detectors exist. The Cloudflare application (Workers, Durable Objects, UI, exported model) is designed but not written, so there is no build or deploy command yet.
+The design documents, the synthetic traffic dataset, an offline comparison of detectors, the shared feature code, a scorer and a model export exist. The Cloudflare application (Workers, Durable Objects, UI) is designed but not written, so there is no build or deploy command yet.
 
 - `HLD.md`: architecture, decisions and constraints. Section 9 lists decisions that are still open.
 - `BACKLOG.md`: the original plan. Stories (`S3.1` etc.) are also GitHub issues with the same title prefix. The two do not sync; progress is tracked in the issues.
@@ -21,7 +21,7 @@ python3 data/sample/make_sample.py     # rebuild the small committed sample
 python3 data/sample/check_sample.py    # check the sample
 ```
 
-The detector comparison has its own environment and a pytest suite:
+The detector comparison has its own environment and a pytest suite. It calls the TypeScript code, so it needs Node 22.6 or later, but no npm packages:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-eval.txt
@@ -32,6 +32,9 @@ ruff check --line-length 130 detector_eval tests                                
 .venv/bin/python -m detector_eval                                                    # run it; needs data/full/
 .venv/bin/python -m detector_eval.ensemble_run fit                                   # ensemble evaluation, step 1
 .venv/bin/python -m detector_eval.ensemble_run test 101                              # step 2, for seeds 101 to 105
+.venv/bin/python -m detector_eval.export                                             # train and export models/detector.json; needs data/full/
+npm test                                                                             # TypeScript tests
+node --experimental-strip-types --test --test-name-pattern="NAME" src/*.test.ts      # one TypeScript test
 ```
 
 The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
@@ -48,15 +51,20 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - `data/csic_database.csv` (CSIC 2010) is reserved as a final held-out test for the request detector. Do not train on it, tune on it or write rules from it; see section 8 of the spec. `python3 data/prepare_csic.py` converts it into `data/csic/`.
 - The CSIC file and `data/csic/` have unconfirmed usage terms and are ignored by Git. Do not commit them, because the repository is public.
 
+## Shared code and export
+
+- `src/features.ts` (windows and features) and `src/score.ts` are the only copies of that code, for training and for the future Window DO. Python reaches them through `src/cli.ts`. `FEATURES` is listed in both languages; `build_windows` raises an error if the lists differ.
+- `detector_eval/export.py` saves the model only if TypeScript and Python scores match. XGBoost adds in single precision, so `score.ts` must keep its `Math.fround` calls.
+- `models/` is ignored by Git. Raise `VERSION` in `export.py` when the format, features or training method change.
+
 ## Detector comparison
 
 - `docs/detector-evaluation.md` holds the rubric (sections 1 to 5, fixed before any run) and the results. Do not change the rubric to suit a result.
 - In `detector_eval/`, each client window becomes one row of `FEATURES`. Every detector returns one score per window, each event takes the highest score of the windows containing it, and all thresholds and metrics work on those event scores.
-- The original test set and those with seeds 101 to 105 have been used. Tune on validation only, and use new seeds for a fresh test.
+- The original test set and those with seeds 101 to 106 have been used. Tune on validation only, and use new seeds for a fresh test.
 - `docs/ensemble-evaluation.md` tests additions to XGBoost + LR (`ensemble.py`), with its own plan fixed in advance.
 - Loading one data set takes about 1 GB of memory. Run at most two or three at once; running five has exhausted a 16 GB laptop.
 - Never run XGBoost in a process that later forks workers, because they can deadlock.
-- This is a Python experiment, not the production feature code.
 
 ## Architecture rules from the HLD
 

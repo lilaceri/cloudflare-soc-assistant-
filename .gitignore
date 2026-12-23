@@ -9,3 +9,4 @@ data/csic/
 .pytest_cache/
 .mypy_cache/
 results/
+models/

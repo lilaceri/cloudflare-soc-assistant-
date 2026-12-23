@@ -179,7 +179,7 @@ The detection pipeline creates incidents and adds repeat alerts to open ones aut
 - **Known weaknesses:** it finds 56% of attack runs of types it was not trained on. It flags every forgotten-password, authorised-scan and broken-link case in the tests, so analysts will see these as false positives.
 - **Reasons:** each alert stores its top features against the normal baseline, e.g. "error ratio 0.82, normal 0.03". The LLM explains these stored facts and does not invent its own.
 - **Metrics shown:** score, threshold, top features, model version, and precision, recall and false-positive rate from the last evaluation.
-- **Training:** done in Python on a laptop, using normal traffic and labelled synthetic attacks. The model is exported as a data file of about 40 KB (estimate) and deployed by a person as a new version.
+- **Training:** done in Python on a laptop, using normal traffic and labelled synthetic attacks. The model is exported as a data file of 64 KB and deployed by a person as a new version.
 - **Keeping training and live scoring identical:** the feature code exists once, in TypeScript, and also prepares the training data. An automated test checks that exported and Python models give the same scores.
 
 ### Simulated demo stream

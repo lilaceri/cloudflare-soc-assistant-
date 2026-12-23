@@ -105,6 +105,21 @@ def leave_types_out(job: tuple[Parts, tuple[str, ...]]) -> dict[str, Any]:
     return {"name": label(parts), "types": types, "flagged": tally.flagged, "total": tally.total}
 
 
+def fresh_test_set(seed: int) -> Part:
+    """Generate and prepare a new test set.
+
+    Args:
+        seed: Seed for the new data.
+
+    Returns:
+        The prepared test set.
+    """
+    from generate import build_set  # found through the path set in pipeline
+    with tempfile.TemporaryDirectory() as folder:
+        build_set("test", seed, Path(folder))
+        return make_part(*load_set(Path(folder), "test"))
+
+
 def test_on_fresh_data(seed: int) -> list[dict[str, Any]]:
     """Generate one new test set and measure every fitted model on it.
 
@@ -114,10 +129,7 @@ def test_on_fresh_data(seed: int) -> list[dict[str, Any]]:
     Returns:
         One result per model.
     """
-    from generate import build_set  # found through the path set in pipeline
-    with tempfile.TemporaryDirectory() as folder:
-        build_set("test", seed, Path(folder))
-        test = make_part(*load_set(Path(folder), "test"))
+    test = fresh_test_set(seed)
     actual = attack_categories(test) != ""
     seen = {x["scenario"] for x in PARTS["b"].labels}
     results = []

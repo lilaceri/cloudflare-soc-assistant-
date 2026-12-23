@@ -73,6 +73,9 @@ change backlog/issues and close any that need closing
 24. [2026-12-23 16:33]
 yes, push to main
 
+25. [2026-12-23 16:34]
+complete issue s4.3
+
 Answers to Claude's questions
 -----------------------------
 

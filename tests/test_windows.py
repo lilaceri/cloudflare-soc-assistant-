@@ -1,7 +1,11 @@
 """Tests for rolling windows."""
-import numpy as np
+import subprocess
 
-from detector_eval.windows import any_member, build_windows, event_scores
+import numpy as np
+import pytest
+
+from detector_eval import windows as windows_module
+from detector_eval.windows import any_member, build_windows, event_scores, run_shared_code
 from tests.helpers import make_event
 
 
@@ -43,3 +47,14 @@ def test_event_score_is_the_highest_of_its_windows() -> None:
 def test_window_is_marked_when_it_holds_a_flagged_event() -> None:
     windows = build_windows([make_event(0), make_event(20_000)])
     assert any_member(windows, np.array([False, True])).tolist() == [False, True]
+
+
+def test_a_different_feature_list_in_typescript_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(windows_module, "FEATURES", ("requests",), raising=False)
+    with pytest.raises(ValueError, match="feature names"):
+        build_windows([make_event()])
+
+
+def test_a_failing_command_is_reported() -> None:
+    with pytest.raises(subprocess.CalledProcessError):
+        run_shared_code(["unknown"], [])

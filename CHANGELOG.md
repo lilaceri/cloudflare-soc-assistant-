@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Added `detector_eval.export`, which trains the chosen detector, sets its alert threshold, measures it on a fresh test set and saves it to `models/detector.json` (S4.3).
+- Added a TypeScript scorer and a test that it gives the same scores as Python.
+- Moved the feature code to TypeScript (`src/features.ts`), so training and live scoring share it. The Python tools now call it and need Node 22.6 or later. Feature values are unchanged.
 - Updated backlog stories S1.2, S3.1, S4.3 and S4.4, and issues #2, #14 and #15, to match the chosen detector.
 - Chose the diversified, two-phase XGBoost + LR model as the detector and updated the HLD.
 - Added an evaluation of three additions to XGBoost + LR: diversified bases, two-phase interaction and dynamic re-weighting ([results](docs/ensemble-evaluation.md)).

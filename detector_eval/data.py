@@ -12,11 +12,11 @@ from detector_eval.features import Event
 Label = dict[str, Any]
 
 
-def _read(path: Path) -> list[dict[str, Any]]:
-    """Read gzipped NDJSON.
+def read_events(path: Path) -> list[dict[str, Any]]:
+    """Read events or labels from NDJSON.
 
     Args:
-        path: The file to read.
+        path: The file to read, gzipped if its name ends in `.gz`.
 
     Returns:
         One dictionary per line.
@@ -25,7 +25,7 @@ def _read(path: Path) -> list[dict[str, Any]]:
         """Reuse repeated text, which cuts memory use several times over."""
         return {sys.intern(k): sys.intern(v) if isinstance(v, str) else v for k, v in pairs}
 
-    with gzip.open(path, "rt", encoding="utf-8") as lines:
+    with (gzip.open if path.suffix == ".gz" else open)(path, "rt", encoding="utf-8") as lines:
         return [json.loads(line, object_pairs_hook=share_text) for line in lines]
 
 
@@ -44,8 +44,8 @@ def load_set(root: Path, name: str) -> tuple[list[Event], list[Label]]:
     """
     events: list[Event] = []
     for path in sorted((root / "stream" / name).glob("*.ndjson.gz")):
-        events += _read(path)
-    labels: list[Label] = _read(root / "labels" / f"{name}.ndjson.gz")
+        events += read_events(path)
+    labels: list[Label] = read_events(root / "labels" / f"{name}.ndjson.gz")
     if [e["event_id"] for e in events] != [x["event_id"] for x in labels]:
         raise ValueError(f"labels do not match events in {name}")
     return events, labels

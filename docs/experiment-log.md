@@ -2,6 +2,16 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E4. Exported detector 1.0.0, 2026-12-23
+
+- **Question:** how well does the exported D+T model perform on fresh data, and does TypeScript score it like Python?
+- **Data:** training and validation as in E2; one new test set, seed 106. **Model seed:** 0.
+- **Command:** `.venv/bin/python -m detector_eval.export` (about 10 s)
+- **Settings:** as D+T in E3. The threshold allows at most 10 normal clients an hour on validation half B.
+- **Result:** version `1.0.0+4e516615`, 64 KB. F1 0.862, precision 0.882, recall 0.843; 60% of unseen-type runs found; no normal client alerted. 60% of held-out benign runs, such as forgotten passwords, still alerted.
+- **Score comparison:** the largest difference was 1.1e-14 on 41,119 windows (the committed sample and half B), and every alert decision matched.
+- **Limits:** one model seed and one synthetic test set. The threshold lands just above 28 tied clients, so it uses none of the budget on half B.
+
 ## E3. Diversified XGBoost + LR ensemble, 2026-12-23
 
 - **Question:** do diversified bases (D), two-phase interaction (T) and dynamic re-weighting (W) improve XGBoost + LR?

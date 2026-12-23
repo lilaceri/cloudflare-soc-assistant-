@@ -1,4 +1,5 @@
 """XGBoost + LR with three optional additions, described in docs/ensemble-evaluation.md."""
+import json
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -8,7 +9,7 @@ import numpy as np
 from numpy.typing import NDArray
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from xgboost import XGBClassifier
+from xgboost import Booster, DMatrix, XGBClassifier
 
 from detector_eval.features import FEATURES
 
@@ -192,3 +193,26 @@ class EnsembleXgbLr:
         nodes = sum(dump.count("\n") for model in self._bases for dump in model.get_booster().get_dump())
         scaling = 2 * self._scaler.n_features_in_ if self._two_phase else 0
         return int(4 * nodes + self._regression.coef_.size + 1 + scaling)
+
+    def export(self) -> dict[str, Any]:
+        """Return everything needed to score a row, in the layout of `Model` in src/score.ts.
+
+        Raises:
+            ValueError: If the model is not two-phase, which is the only kind the TypeScript code scores.
+        """
+        if not self._two_phase:
+            raise ValueError("only a two-phase model can be exported")
+        bases = []
+        for model, view in zip(self._bases, self._views):
+            learner = json.loads(model.get_booster().save_raw("json"))["learner"]
+            start = float(learner["learner_model_param"]["base_score"].strip("[]"))  # a probability
+            nothing = DMatrix(np.zeros((1, 1)))
+            # Let XGBoost convert it to log-odds, because its rounding decides the last digits of every score
+            empty = Booster({"objective": "binary:logistic", "base_score": start}, [nothing])
+            bias = float(empty.predict(nothing, output_margin=True)[0])
+            trees = [{"feature": t["split_indices"], "split": t["split_conditions"], "left": t["left_children"],
+                      "right": t["right_children"]} for t in learner["gradient_booster"]["model"]["trees"]]
+            bases.append({"view": view, "bias": bias, "trees": trees})
+        return {"bases": bases, "regression": {
+            "mean": self._scaler.mean_.tolist(), "scale": self._scaler.scale_.tolist(),
+            "weights": self._regression.coef_[0].tolist(), "intercept": float(self._regression.intercept_[0])}}

@@ -105,7 +105,7 @@ def pooled(tallies: dict[tuple[str, str | None], Tally], keep: Callable[[str, st
 
 
 def assess(model: Detector, b: Part, test: Part, explainability: int, normal: Floats | None = None,
-           budget_only: bool = False) -> dict[str, Any]:
+           budget_only: bool = False, threshold: float | None = None) -> dict[str, Any]:
     """Set thresholds on one part and measure a fitted detector on another.
 
     Args:
@@ -115,6 +115,7 @@ def assess(model: Detector, b: Part, test: Part, explainability: int, normal: Fl
         explainability: The rubric's explainability score for this kind of model.
         normal: Normal windows. If given, the F1 interval and false-positive causes are added.
         budget_only: Skip the results at the best-F1 threshold.
+        threshold: Use this instead of the budget threshold from `b`.
 
     Returns:
         Every measurement and breakdown, ready for JSON.
@@ -124,7 +125,9 @@ def assess(model: Detector, b: Part, test: Part, explainability: int, normal: Fl
     scores = event_scores(test.windows, window_scores, len(test.clients))
     clients = test.clients
     seen = {x["scenario"] for x in b.labels}
-    thresholds = {"budget": budget_threshold(list(normal_client_scores(b, b_scores).values()), BUDGET_PER_HOUR * HOURS // 2)}
+    if threshold is None:
+        threshold = budget_threshold(list(normal_client_scores(b, b_scores).values()), BUDGET_PER_HOUR * HOURS // 2)
+    thresholds = {"budget": threshold}
     if not budget_only:
         thresholds["best_f1"] = best_f1_threshold(b_scores, b.malicious, b.ignored)
     result: dict[str, Any] = {"size_bytes": 4 * model.stored_numbers()}

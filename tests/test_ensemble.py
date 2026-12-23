@@ -98,3 +98,8 @@ def test_reweighting_ends_with_more_weight_on_the_harder_attack() -> None:
 
 def test_categories_are_not_weighted_unless_asked() -> None:
     assert EnsembleXgbLr(TREES, LR, Parts(), seed=0).category_weights == {}
+
+
+def test_only_the_two_phase_model_can_be_exported() -> None:
+    with pytest.raises(ValueError, match="two-phase"):
+        EnsembleXgbLr(TREES, LR, Parts(diversify=True), seed=0).export()
