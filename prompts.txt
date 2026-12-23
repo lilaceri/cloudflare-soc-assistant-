@@ -105,3 +105,15 @@ A: Mix: some flagged (Recommended)
 
 [2026-12-23 15:00] Q: How large should the dataset be? Sizes are estimates from a test I ran: about 460 bytes per event as JSON, or about 36 bytes compressed. Your disk has 5 GB free.
 A: Medium: ~430k events (Recommended)
+
+[2026-12-23 16:50] Q: Issue #1 needs a Cloudflare account, and this computer isn't signed in to one. What do you have?
+A: Free account, I'll sign in
+
+[2026-12-23 16:50] Q: How should the issue #1 test Worker, which calls Llama 3.3, be run?
+A: Run locally only
+
+[2026-12-23 16:50] Q: Cloudflare work needs its command-line tool, Wrangler. How should I install it?
+A: In the project
+
+[2026-12-23 16:50] Q: Should the test code for issues #1 to #3 stay in the public repository?
+A: Results only

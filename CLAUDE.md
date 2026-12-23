@@ -21,7 +21,7 @@ python3 data/sample/make_sample.py     # rebuild the small committed sample
 python3 data/sample/check_sample.py    # check the sample
 ```
 
-The detector comparison has its own environment and a pytest suite. It calls the TypeScript code, so it needs Node 22.6 or later, but no npm packages:
+The detector comparison has its own environment and a pytest suite. It calls the TypeScript code, so it needs Node 22.6 or later, but none of the npm packages:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-eval.txt

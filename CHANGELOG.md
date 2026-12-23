@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added Wrangler, Cloudflare's command-line tool, as a development dependency.
 - Added `detector_eval.export`, which trains the chosen detector, sets its alert threshold, measures it on a fresh test set and saves it to `models/detector.json` (S4.3).
 - Added a TypeScript scorer and a test that it gives the same scores as Python.
 - Moved the feature code to TypeScript (`src/features.ts`), so training and live scoring share it. The Python tools now call it and need Node 22.6 or later. Feature values are unchanged.

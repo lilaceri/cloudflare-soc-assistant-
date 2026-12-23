@@ -10,3 +10,5 @@ data/csic/
 .mypy_cache/
 results/
 models/
+node_modules/
+.wrangler/
