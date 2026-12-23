@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added alerts with reasons, attack group and severity, saved as incidents with their evidence (S4.4, S5.1). The exported model is now version 1.1.0: the same detector, plus the normal value of each feature.
 - Added traffic checks and secret removal at ingest. Payloads are measured first, so scores do not change (S3.3).
 - Added test data for local development. `npm run deploy` now updates the demo database first (S2.3).
 - Added database indexes and text search over chat messages (S2.3).

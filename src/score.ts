@@ -19,6 +19,8 @@ export interface BaseModel {
 export interface Model {
   version: string;
   features: string[];
+  /** The typical value of each feature in ordinary traffic. */
+  normal: number[];
   /** Log-odds above which a window alerts. */
   threshold: number;
   bases: BaseModel[];

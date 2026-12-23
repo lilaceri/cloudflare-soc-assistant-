@@ -21,8 +21,8 @@ from detector_eval.metrics import budget_threshold
 from detector_eval.pipeline import BUDGET_PER_HOUR, HOURS, ROOT, Part, assess, normal_client_scores
 from detector_eval.windows import build_windows, event_scores, run_shared_code
 
-VERSION = "1.0.0"  # raise when the model's format, features or training method change
-TEST_SEED = 106  # already used, to measure version 1.0.0; choose a new seed for a new version
+VERSION = "1.1.0"  # raise when the model's format, features or training method change
+TEST_SEED = 106  # already used for 1.0.0; 1.1.0 is the same detector. Choose a new seed after retraining
 TOLERANCE = 1e-9
 SAMPLE = ROOT / "data" / "sample" / "events.ndjson"
 OUT = ROOT / "models" / "detector.json"
@@ -46,18 +46,19 @@ def alert_threshold(part: Part, scores: Floats, allowed: int) -> float:
     return (math.floor(exact * 1e6) + 2) / 1e6
 
 
-def package(model: EnsembleXgbLr, threshold: float, evaluation: dict[str, Any]) -> dict[str, Any]:
+def package(model: EnsembleXgbLr, threshold: float, evaluation: dict[str, Any], normal: Floats) -> dict[str, Any]:
     """Combine a fitted model with its threshold, metrics and version.
 
     Args:
         model: The fitted detector.
         threshold: The alert threshold.
         evaluation: The metrics to record.
+        normal: The typical value of each feature, for explaining alerts.
 
     Returns:
         The exported model. Its version ends in a hash of the numbers used for scoring.
     """
-    scoring = {"features": list(FEATURES), "threshold": threshold, **model.export()}
+    scoring = {"features": list(FEATURES), "normal": normal.tolist(), "threshold": threshold, **model.export()}
     digest = hashlib.sha256(json.dumps(scoring).encode()).hexdigest()[:8]
     return {"version": f"{VERSION}+{digest}", "evaluation": evaluation, **scoring}
 
@@ -101,7 +102,8 @@ def main() -> None:
     b_scores = event_scores(b.windows, model.score(b.windows.features), len(b.clients))
     threshold = alert_threshold(b, b_scores, BUDGET_PER_HOUR * HOURS // 2)  # half B holds half the clients
     measures = assess(model, b, test, explainability=3, budget_only=True, threshold=threshold)["budget"]["measures"]
-    exported = package(model, threshold, {"test_seed": TEST_SEED, "alert_budget_per_hour": BUDGET_PER_HOUR, **measures})
+    exported = package(model, threshold, {"test_seed": TEST_SEED, "alert_budget_per_hour": BUDGET_PER_HOUR, **measures},
+                       np.median(PARTS["train"].windows.features, axis=0))
     rows = np.vstack([build_windows(read_events(SAMPLE)).features, b.windows.features])
     difference = save_checked(exported, rows, model.score(rows), OUT)
     print(f"saved {OUT.relative_to(ROOT)}, version {exported['version']}, {OUT.stat().st_size:,} bytes")

@@ -2,6 +2,15 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E8. Broad attack groups, 2026-12-23
+
+- **Question:** can fixed rules sort flagged clients into four broad groups?
+- **Data:** validation set, 145 flagged clients, model `1.0.0+4e516615`.
+- **Method:** set each group's features to normal and pick the group whose change lowers the score most. Use a client's first alert.
+- **Finding:** failed logins also count as errors, so login attacks were never recognised this way. Treating three or more failed logins as login abuse fixed it.
+- **Result:** the expected group for all 36 injection, traversal and XSS clients, all 11 floods and 23 of 24 login attackers. Object ID guessing and voucher guessing split between scanning and high volume.
+- **Severity:** a score of 12 or more, which raises severity one level, applied to 32 of the 145 clients.
+
 ## E7. Neo4j Aura Free from a Worker (S1.3), 2026-12-23
 
 - **Question:** can a Worker read and write a Neo4j Aura Free graph over HTTPS, and how fast?
@@ -53,6 +62,7 @@ Raw outputs are not stored in Git. Each entry says how to repeat it.
 - **Result:** version `1.0.0+4e516615`, 64 KB. F1 0.862, precision 0.882, recall 0.843; 60% of unseen-type runs found; no normal client alerted. 60% of held-out benign runs, such as forgotten passwords, still alerted.
 - **Score comparison:** the largest difference was 1.1e-14 on 41,119 windows (the committed sample and half B), and every alert decision matched.
 - **Limits:** one model seed and one synthetic test set. The threshold lands just above 28 tied clients, so it uses none of the budget on half B.
+- **Later version:** `1.1.0+ae20df6d` is the same detector with the same metrics. It adds each feature's median in training traffic, used to explain alerts.
 
 ## E3. Diversified XGBoost + LR ensemble, 2026-12-23
 

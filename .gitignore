@@ -13,3 +13,5 @@ models/
 node_modules/
 .wrangler/
 dist/
+assets/*
+!assets/.gitkeep

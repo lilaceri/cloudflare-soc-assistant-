@@ -11,6 +11,7 @@ const base: BaseModel = {
 const model: Model = {
   version: "test",
   features: ["a", "b"],
+  normal: [0, 0],
   threshold: 0,
   bases: [base, { ...base, view: [0] }],
   regression: { mean: [0, 0, 0, 0, 0], scale: [1, 1, 1, 1, 2], weights: [1, 10, 100, 1000, 10000], intercept: 7 },

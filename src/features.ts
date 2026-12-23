@@ -20,6 +20,8 @@ export type PayloadStats = [number, number, number, number];
 
 /** One client's window at the end of a scoring round. */
 export interface FeatureWindow {
+  /** When the window ends, in milliseconds from the start of the traffic. */
+  end: number;
   /** Positions of the window's events in the input. */
   members: number[];
   features: number[];
@@ -146,6 +148,7 @@ export function buildWindows(events: TrafficEvent[], windowMs = 60_000, hopMs = 
     for (const end of ends) {
       const members = positions.filter((i) => events[i].offset_ms >= end - windowMs && events[i].offset_ms < end);
       windows.push({
+        end,
         members,
         features: windowFeatures(
           members.map((i) => events[i]),
