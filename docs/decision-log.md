@@ -15,3 +15,4 @@
 | 2026-12-23 | Show each chat only to its owner, including chats linked to an incident | Accepted by the owner | The owner's choice, in place of the proposal to share incident chats with the team |
 | 2026-12-23 | Keep raw traffic for 7 days and everything else for 6 months | Accepted by the owner | The owner's choice, in place of the proposed 1 year for chats, evidence and audit |
 | 2026-12-23 | Keep the incident graph in Neo4j Aura, not in D1 tables | Accepted by the owner | It suits questions that follow many connections. S8.4 checks whether it is worth keeping |
+| 2026-12-23 | Go ahead on free plans | Accepted by the owner | Llama 3.3, scoring in a DO and Neo4j access all passed (S1.1 to S1.3) |

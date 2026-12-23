@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Chose Neo4j Aura for the incident graph, and decided to go ahead on free plans (S1.4).
 - Settled voice (none), chat visibility (owner only) and data retention (7 days for traffic, 6 months for the rest) (S1.4).
 - Chose Pages for the UI (S1.4).
 - Confirmed that a Worker can read and write Neo4j Aura Free over HTTPS, in about 25 ms per query (S1.3).

@@ -1,6 +1,6 @@
 # SOC Analyst Assistant: High-Level Design
 
-**Status:** design approved 2026-12-23. The decisions in section 9 are still open. Delivery work is in the [backlog](BACKLOG.md).
+**Status:** design approved 2026-12-23. The decisions in section 9 were settled the same day, and the free-plan checks gave a go. Delivery work is in the [backlog](BACKLOG.md).
 
 ## 1. Context
 
@@ -315,7 +315,7 @@ The audit log is append-only. It records each detection, model version, question
 | Too many alerts | Set the threshold from an agreed alerts-per-hour budget, and group repeats |
 | Scoring is down | Keep stored events in the DO, rescore on recovery, show "detection delayed" |
 
-## 9. Open decisions
+## 9. Decisions settled before building
 
 1. **UI hosting: Pages (decided 2026-12-23).** Pages cannot host DOs or bind to Workflows, so the backend is a separate Worker.
 2. **Text chat only (decided 2026-12-23).** Realtime voice is left out because it adds latency and cost without helping evidence review.

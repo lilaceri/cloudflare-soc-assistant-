@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The design documents, the synthetic traffic dataset, an offline comparison of detectors, the shared feature code, a scorer and a model export exist. The Cloudflare application (Workers, Durable Objects, UI) is designed but not written, so there is no build or deploy command yet.
 
-- `HLD.md`: architecture, decisions and constraints. Section 9 lists decisions that are still open.
+- `HLD.md`: architecture, decisions and constraints. Section 9 lists the decisions made before building.
 - `BACKLOG.md`: the original plan. Stories (`S3.1` etc.) are also GitHub issues with the same title prefix. The two do not sync; progress is tracked in the issues.
 - `docs/dataset-spec.md`: event schema, labels, scenarios, streaming rules and known limitations.
 
