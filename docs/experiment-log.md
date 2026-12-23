@@ -2,6 +2,11 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E7. Neo4j Aura Free from a Worker (S1.3), 2026-12-23
+
+- **Question:** can a Worker read and write a Neo4j Aura Free graph over HTTPS, and how fast?
+- **Database:** Aura Free in `eu-west-1`, chosen for a demo in the UK or Europe.
+
 ## E6. Scoring inside a Durable Object (S1.2), 2026-12-23
 
 - **Question:** can a Durable Object alarm on the free plan score a 5 s hop in under 1 s?
