@@ -32,3 +32,5 @@
 | 2026-12-23 | Log questions, tool calls and answers in each chat's own Durable Object | Accepted | The HLD keeps each chat there in full. The hash-linked audit log (S2.4) comes later, as the owner ordered |
 | 2026-12-23 | Test the plain JavaScript chat panel with `happy-dom` | Accepted | It needs a page to run in. The package is a 20 MB development dependency and is not shipped |
 | 2026-12-23 | Clear an incident's explanation when new alerts raise its score, and never save the template | Accepted | The saved text then always matches the stored reasons, and a short LLM failure does not stick |
+| 2026-12-23 | Have Llama assess flagged traffic and recommend a named attack type, in place of named rules | Accepted by the owner | Known gap: prompt injection is not flagged by the model, so Llama never sees it |
+| 2026-12-23 | Drop per-client summaries and score the whole 60 s window | Accepted by the owner | The live detector already works this way, at 5 to 8 ms of CPU a round |

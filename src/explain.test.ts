@@ -20,7 +20,7 @@ async function addIncident() {
     DB.prepare("INSERT INTO evidence (id, incident_id, kind, content, created_at) VALUES (?, ?, 'traffic', ?, 0)").bind(
       `${id}-5000`,
       id,
-      JSON.stringify([{ method: "POST", path: "/login", status: 401 }]),
+      JSON.stringify([{ method: "POST", path: "/login", status: 401, user_ref: "u-17" }]),
     ),
   ]);
   return id;
@@ -64,8 +64,10 @@ test("the LLM gets the stored facts, with the traffic marked as untrusted", asyn
   const id = await addIncident();
   const { ai, inputs } = fixedAi(good(id));
   await explainIncident(ai, DB, id);
-  const { content } = inputs[0].messages[1];
-  for (const text of ["failed_logins", `${id}-5000`, "UNTRUSTED TRAFFIC", "401 POST /login"]) expect(content).toContain(text);
+  const [{ content: instructions }, { content }] = inputs[0].messages;
+  for (const text of ["assess", "recommend", "prompt injection", "scraping"]) expect(instructions).toContain(text);
+  for (const text of ["failed_logins", `${id}-5000`, "UNTRUSTED TRAFFIC", "401 POST /login user: u-17"])
+    expect(content).toContain(text);
   const { evidence_ids } = inputs[0].response_format.json_schema.properties;
   expect(evidence_ids.items.enum).toEqual([`${id}-5000`]); // the reply can only cite these
 });

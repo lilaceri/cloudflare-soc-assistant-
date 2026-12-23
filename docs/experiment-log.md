@@ -2,6 +2,15 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E11. Asking Llama for a named attack type, 2026-12-23
+
+- **Question:** does Llama name the attack well when told to assess the traffic and recommend one type?
+- **Method:** five local incidents, each explained twice with the final prompt. The names were judged by reading the traffic.
+- **First wording:** it claimed "different credentials" without being shown any login names, and called the scraping of public product pages object ID enumeration.
+- **Changes:** login pseudonyms are now in the traffic it reads, the prompt tells these attacks apart, and it forbids claims that the evidence does not show.
+- **Result:** all 10 explanations were usable and 9 of 10 names fitted. Once it called a login attack on many users brute force instead of credential stuffing.
+- **Limits:** the prompt was adjusted on these same five incidents, so this is a check, not an accuracy measurement.
+
 ## E10. The assistant with the real Llama 3.3, 2026-12-23
 
 - **Question:** are answers and explanations fast, cheap and correct enough?

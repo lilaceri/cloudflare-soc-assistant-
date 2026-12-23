@@ -61,7 +61,7 @@ test("the LLM is told the analyst's date and which incident is open", async () =
   expect(inputs[0].messages[0].role).toBe("system");
   expect(inputs[0].messages[0].content).toContain("2026-12-23");
   expect(inputs[0].messages[0].content).toContain("INC-7");
-  expect(inputs[0].messages[0].content).toContain("start, by its ID");
+  for (const text of ["start, by its ID", "assess", "recommend"]) expect(inputs[0].messages[0].content).toContain(text);
 });
 
 test("only the latest part of a long chat is sent", async () => {

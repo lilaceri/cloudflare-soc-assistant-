@@ -142,7 +142,7 @@ The Action API is the only route for changing an incident. It is called by the a
 
 **Detection**
 1. The simulator sends a batch every 2 s. The Window DO stores each batch before acknowledging it.
-2. Every 5 s the scoring module combines the new events with small per-client summaries of the previous 55 s, then scores each client.
+2. Every 5 s the scoring module reads the whole 60 s window and scores each client in it.
 3. An anomaly joins an open incident for the same client, or starts a new Workflow. A fixed ID built from client and window makes retries safe.
 4. The Workflow saves the incident and its evidence first, so **the analyst sees it straight away with its stored reasons**. The LLM explanation is written and saved when an analyst first opens it. If the LLM fails or the allowance is used up, a template summary is used.
 5. The Workflow then updates the graph, finds related incidents and prepares the incident pack described in section 5.
@@ -173,9 +173,9 @@ The detection pipeline creates incidents and adds repeat alerts to open ones aut
 - **Detector:** a diversified XGBoost + LR model, chosen on 2026-12-23. It works on 17 features of each client's last 60 s, covering both behaviour and payloads, and replaces the separate behaviour and request models planned earlier.
   - **Phase 1:** four small XGBoost models each give a score. Each trains on a different share of the non-attack traffic and its own view of the features: volume and timing, errors and logins, payload, or all of them.
   - **Phase 2:** logistic regression combines the four scores and their pairwise products into one probability.
-- **Named rules** run beside the model for known payloads, e.g. SQL injection and path traversal, and for prompt injection, which the model does not detect.
+- **Named attack types** come from Llama, not from rules (decided 2026-12-23). It assesses the traffic of a flagged incident and recommends one, shown as a suggestion. Known gap: the model does not detect prompt injection, so such traffic is not flagged and Llama never sees it.
 - **Threshold:** set on validation data from a budget of 10 normal clients alerted an hour.
-- **Measured on synthetic data**, without the named rules: precision 0.87, recall 0.84 and F1 0.85 for malicious events, with about 3 normal clients falsely alerted an hour. See the [ensemble evaluation](docs/ensemble-evaluation.md).
+- **Measured on synthetic data**: precision 0.87, recall 0.84 and F1 0.85 for malicious events, with about 3 normal clients falsely alerted an hour. See the [ensemble evaluation](docs/ensemble-evaluation.md).
 - **Known weaknesses:** it finds 56% of attack runs of types it was not trained on. It flags every forgotten-password, authorised-scan and broken-link case in the tests, so analysts will see these as false positives.
 - **Reasons:** each alert stores its top features against the normal baseline, e.g. "error ratio 0.82, normal 0.03". The LLM explains these stored facts and does not invent its own.
 - **Metrics shown:** score, threshold, top features, model version, and precision, recall and false-positive rate from the last evaluation.
@@ -193,7 +193,7 @@ The detection pipeline creates incidents and adds repeat alerts to open ones aut
 
 Results on dummy data will look better than real-world performance, and the UI should say so.
 
-**Known gap:** a 60 s window misses slow attacks. A 15-minute summary per client is the first extension.
+**Known gap:** a 60 s window misses slow attacks. A longer window is the first extension.
 
 ## 5. Retrieval, memory and audit
 
@@ -311,7 +311,7 @@ The audit log is append-only. It records each detection, model version, question
 | LLM output may not match the requested format | Validate, retry once, then use the template |
 | Neo4j Aura Free pauses after about 3 days without writes, and is deleted after 30 days paused | A daily scheduled write keeps it active; it can be rebuilt from D1 |
 | Graph and D1 disagree | D1 wins; the nightly check repairs the graph |
-| The detector misses new kinds of attack, because it learns from labelled examples | Keep the named rules, report results on unseen attack types separately, and retrain as new labelled examples arrive |
+| The detector misses new kinds of attack, because it learns from labelled examples | Report results on unseen attack types separately, and retrain as new labelled examples arrive |
 | Too many alerts | Set the threshold from an agreed alerts-per-hour budget, and group repeats |
 | Scoring is down | Keep stored events in the DO, rescore on recovery, show "detection delayed" |
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Llama now assesses an incident's traffic and recommends one named attack type, in explanations and in chat. This replaces the planned named rules (S4.4).
+- Removed per-client summaries from the plans: the detector scores the whole 60 s window (S4.1).
 - Added explanations: Llama explains an incident when it is first opened and may suggest a specific attack type. Cited evidence is checked, and a template is used if the LLM fails (S6.4).
 - The chat now lists a busy day in full, up to 5,000 incidents (S6.3).
 - Added the chat panel beside the incidents. Lists in answers come from the database and open incidents, and an interrupted answer is fetched again (S6.1, S6.3).

@@ -124,7 +124,7 @@ As a developer, I want the last 60 s of traffic held safely, so that behaviour c
 *Done when:* a restart mid-stream loses no events and creates no duplicates.
 - [ ] Store each batch before acknowledging it
 - [ ] Run scoring every 5 s using a DO alarm
-- [ ] Keep per-client summaries and delete expired data
+- [ ] Score the whole 60 s window, and delete expired data
 
 **S4.2 Shared feature code (M)**
 As a data scientist, I want one set of feature calculations, so that training and live scoring match.
@@ -145,7 +145,7 @@ As a data scientist, I want to train in Python and export, so that the model run
 As an analyst, I want each alert to state its main causes, so that I can understand it.
 *Done when:* every alert stores its score, threshold, model version and top features against normal.
 - [ ] Load the exported model in the Window DO
-- [ ] Add named rules for SQL injection, path traversal and prompt injection
+- [ ] Have Llama assess flagged traffic and recommend a named attack type
 - [ ] Save the top reasons with each alert
 - [ ] Set severity from fixed rules
 - [ ] Show "detection delayed" if scoring fails, then catch up

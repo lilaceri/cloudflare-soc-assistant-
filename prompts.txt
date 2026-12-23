@@ -101,6 +101,12 @@ making this secure for proof of concept and having good authentication is not im
 33. [2026-12-23 18:05]
 from now on prioritise tickets and tasks that focus on the simple concept of having the model detect incidents and the ability to ask about it in a chat bot
 
+34. [2026-12-23 20:50]
+Permission granted for one run of the command that pushes the log correction, closes issues #13 and #19 to #22, and deploys the demo (shortened)
+
+35. [2026-12-23 20:52]
+Include in Llama's prompt to make an assessment and recommendation of potential named attack type and get rid of per client summaries focus on the whole window
+
 Answers to Claude's questions
 -----------------------------
 

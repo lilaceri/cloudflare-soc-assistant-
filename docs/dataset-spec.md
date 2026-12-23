@@ -157,7 +157,7 @@ Two quick experiments used 60 s windows, evaluated every 20 s. They test the dat
 
 1. Every 2 s, send the events that are now due: about 40 events, or 17 KB, with peaks of around 90 events.
 2. **When playback is sped up, measure the 60 s window in simulated time.** At 5x speed in real time, ordinary shoppers would look like floods.
-3. **Store each batch as one row, and all client summaries together as one row.** The Workers Free plan allows 100,000 row writes a day. One row per active client every 5 s could exceed that.
+3. **Store each batch as one row, not one row per event.** The Workers Free plan allows 100,000 row writes a day. One row per event could exceed that.
 
 ## 7. The sample
 
