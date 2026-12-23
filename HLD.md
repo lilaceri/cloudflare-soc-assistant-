@@ -320,7 +320,7 @@ The audit log is append-only. It records each detection, model version, question
 1. **UI hosting: Pages (decided 2026-12-23).** Pages cannot host DOs or bind to Workflows, so the backend is a separate Worker.
 2. **Text chat only (decided 2026-12-23).** Realtime voice is left out because it adds latency and cost without helping evidence review.
 3. **Chat visibility: everyone (decided 2026-12-23, in place of owner only).** The demo has no sign-in, so every visitor can read and continue every chat. Only the browser that started a chat can archive it.
-4. **Graph store: Neo4j Aura (decided 2026-12-23).** It is the one supplier outside Cloudflare. A Worker in London got answers in about 25 ms (E7 in the [experiment log](docs/experiment-log.md)). Story S8.4 still compares it with linked tables in D1.
+4. **Graph store: Neo4j Aura (decided 2026-12-23).** It is the one supplier outside Cloudflare. A Worker in London got answers in about 25 ms (E7 in the [experiment log](docs/experiment-log.md)). The planned comparison with linked tables in D1 (S8.4) was dropped by the owner.
 5. **Data retention (decided 2026-12-23).** Raw traffic is kept for 7 days. Everything else, including chats, evidence and audit, is kept for 6 months.
 
 ## 10. How to validate the design

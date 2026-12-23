@@ -1,0 +1,94 @@
+# Quality report
+
+Measured on 2026-12-23. All traffic is made up, so expect worse results on real traffic.
+
+## Detection
+
+The exported model (1.1.0) was run with its own threshold on four new test sets of two hours each, with seeds 107 to 110. Nothing was tuned on them.
+
+| Test set | Precision | Recall | F1 | Normal clients flagged per hour |
+|---|---|---|---|---|
+| 107 | 0.851 | 0.828 | 0.839 | 4.5 |
+| 108 | 0.892 | 0.822 | 0.856 | 2.5 |
+| 109 | 0.893 | 0.838 | 0.865 | 1.0 |
+| 110 | 0.884 | 0.833 | 0.858 | 1.0 |
+| **Mean** | **0.880** | **0.830** | **0.855** | **2.3** |
+
+Precision and recall count requests. A request is flagged if any scored window that contains it alerts. Precision cannot be given for each attack type, because a false alert belongs to no attack. Harmless scenarios are listed separately instead.
+
+### Attacks
+
+A run is one attack from start to end. It counts as flagged if any of its requests is.
+
+| Scenario | Runs flagged | Requests flagged |
+|---|---|---|
+| `brute_force` | 36 of 36 (100%) | 100% of 980 |
+| `command_injection` | 36 of 36 (100%) | 100% of 310 |
+| `config_probe` | 36 of 36 (100%) | 100% of 433 |
+| `credential_stuffing` | 36 of 36 (100%) | 100% of 1340 |
+| `object_id_enumeration` | 36 of 36 (100%) | 100% of 1238 |
+| `path_scanning` | 36 of 36 (100%) | 100% of 1372 |
+| `path_traversal` | 36 of 36 (100%) | 100% of 366 |
+| `scraping` | 36 of 36 (100%) | 100% of 1472 |
+| `sql_injection` | 36 of 36 (100%) | 100% of 554 |
+| `ssrf` | 36 of 36 (100%) | 100% of 237 |
+| `voucher_guessing` | 36 of 36 (100%) | 100% of 877 |
+| `xss` | 36 of 36 (100%) | 100% of 360 |
+| `http_flood` | 35 of 36 (97%) | 98% of 2618 |
+| `forced_browsing` | 34 of 36 (94%) | 93% of 480 |
+| `vulnerable_component_probe` | 26 of 36 (72%) | 74% of 214 |
+| `error_fuzzing` | 20 of 36 (56%) | 58% of 634 |
+| `stock_hoarding` | 13 of 36 (36%) | 40% of 625 |
+| `slow_scan` | 9 of 36 (25%) | 1% of 625 |
+| `distributed_stuffing` | 0 of 36 (0%) | 0% of 1052 |
+| `prompt_injection` | 0 of 36 (0%) | 0% of 127 |
+| `serialised_object` | 0 of 36 (0%) | 0% of 147 |
+
+- **Never found:** prompt injection, serialised objects, and password attacks spread over many addresses. Each client sends few requests, and they look ordinary to the 17 features.
+- **Often missed:** slow scans, which a 60-second window cannot see well, and stock hoarding, which looks like shopping.
+
+### Harmless but unusual traffic
+
+Every flagged run here is a false alert.
+
+| Scenario | Runs flagged | Requests flagged |
+|---|---|---|
+| `authorised_scan` | 27 of 27 (100%) | 100% of 912 |
+| `broken_links` | 27 of 27 (100%) | 83% of 655 |
+| `forgotten_password` | 27 of 27 (100%) | 83% of 227 |
+| `search_crawler` | 1 of 8 (12%) | 0% of 2460 |
+| `broken_client_retry` | 0 of 27 (0%) | 0% of 778 |
+| `flash_sale` | 0 of 27 (0%) | 0% of 2400 |
+| `partner_polling` | 0 of 8 (0%) | 0% of 2643 |
+| `uptime_monitor` | 0 of 8 (0%) | 0% of 1367 |
+
+Forgotten passwords, broken links and authorised scans look like attacks to the model. An analyst has to tell them apart.
+
+## Speed
+
+Eight attacks were injected into the live site's stream at normal speed. The time runs from an attack's first hostile request until its incident is in the list.
+
+| Attack | Seconds |
+|---|---|
+| `path_scanning` | 3.7 |
+| `command_injection` | 3.8 |
+| `sql_injection` | 6.3 |
+| `credential_stuffing` | 7.3 |
+| `xss` | 7.3 |
+| `ssrf` | 9.2 |
+| `config_probe` | 10.1 |
+| `brute_force` | 10.9 |
+| **Median** | **7.3** |
+
+The page refreshes every 3 seconds, so an analyst may see it up to 3 seconds later. Each attack was timed once.
+
+## Assistant answers
+
+Not measured yet. The 30 fixed questions are in [`ask_questions.ts`](../data/demo/ask_questions.ts).
+
+## Repeat the measurements
+
+```bash
+.venv/bin/python -m detector_eval.quality 107 108 109 110    # detection, under a minute
+python3 data/demo/measure_latency.py                         # speed; adds eight attacks to the shared live stream
+```

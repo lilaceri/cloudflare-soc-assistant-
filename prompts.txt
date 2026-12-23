@@ -125,6 +125,9 @@ The incidents no longer let me  click and open them - check you havent broken so
 41. [2026-12-23 23:01]
 yes deploy now
 
+42. [2026-12-23 23:06]
+Can you add further details in the readme about exactly how the model scores incidents etc
+
 Answers to Claude's questions
 -----------------------------
 
