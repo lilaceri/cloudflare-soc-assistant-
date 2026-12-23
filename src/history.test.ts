@@ -66,7 +66,15 @@ test("a chat is linked once to each incident it covered, and never to one that d
 test("a reopened chat shows each incident's current status", async () => {
   await addIncident(DB, "INC-1");
   const page = await listIncidents(DB, {});
-  const message: ChatMessage = { role: "assistant", content: "One.", created_at: 0, lists: [page], tools: [], chats: [] };
+  const message: ChatMessage = {
+    role: "assistant",
+    content: "One.",
+    created_at: 0,
+    lists: [page],
+    tools: [],
+    chats: [],
+    proposals: [],
+  };
   await DB.prepare("UPDATE incidents SET status = 'closed', verdict = 'benign', severity = 'high'").run();
   const [{ lists }] = await withCurrentStatus(DB, [message]);
   expect(lists[0].incidents).toMatchObject([{ id: "INC-1", status: "closed", verdict: "benign", severity: "high", score: 1 }]);

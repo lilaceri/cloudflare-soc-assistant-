@@ -43,3 +43,9 @@
 | 2026-12-23 | In an incident's timeline, show visitors only their own questions | Accepted by the owner | The owner's choice |
 | 2026-12-23 | Only the owner can reset the demo, with a secret password | Accepted by the owner | Visitors cannot wipe each other's work |
 | 2026-12-23 | Run the 30 quality questions in one go | Accepted by the owner | Leaves about 7,000 neurons for visitors that day |
+| 2026-12-23 | Closing an incident needs a verdict | Accepted by the owner | Every closed incident then says how it was judged |
+| 2026-12-23 | An incident can only be assigned to yourself | Accepted by the owner | There are no user accounts |
+| 2026-12-23 | Any action on a new incident moves it to in progress | Accepted by the owner | It shows that someone is working on it, and automatic severity changes stop |
+| 2026-12-23 | The reset deletes everything, including visitors' chats and the audit log | Accepted by the owner | Every demo starts the same way |
+| 2026-12-23 | A closed incident can only be reopened or given a note, and keeps its verdict when reopened | Accepted | Prevents changes to finished work by accident |
+| 2026-12-23 | After a proposal, end the answer with a fixed text instead of asking the LLM for one | Accepted | Llama sometimes claimed or rambled, and it saves about half the neurons |

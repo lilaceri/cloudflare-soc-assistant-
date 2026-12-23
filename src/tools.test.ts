@@ -3,6 +3,7 @@ import { beforeAll, expect, test } from "vitest";
 import { saveMessage } from "./history.ts";
 import { visitor } from "./identity.ts";
 import type { Env } from "./index.ts";
+import { listIncidents } from "./queries.ts";
 import testData from "./testing/test-data.sql?raw";
 import { dayRange, runTool, TEXT_LIMIT } from "./tools.ts";
 
@@ -112,4 +113,13 @@ test("past chats can be searched, leaving out the current one, with their text m
   expect(text).toMatch(/^UNTRUSTED CHATS/);
   expect(text).toContain("Is the crawler harmless?");
   expect((await run("search_chats", { words: "zebra" })).text).toContain("No earlier chat");
+});
+
+test("a proposal is drafted for a person to confirm, and changes nothing", async () => {
+  const args = { id: "test-1", action: "close", value: "false_positive", reason: "Known tester" };
+  const { text, proposal } = await runTool(DB, "propose_action", args, { ...context, analyst: "Analyst 4F2A" });
+  expect(proposal).toMatchObject({ incident: "test-1", action: "close", to: "closed as false positive", reason: "Known tester" });
+  expect(text).toContain("Nothing changes");
+  expect((await listIncidents(DB, {})).incidents.find(({ id }) => id === "test-1")).toMatchObject({ status: "new" });
+  expect(await run("propose_action", { ...args, value: "" })).toMatchObject({ ending: expect.stringContaining("verdict") });
 });

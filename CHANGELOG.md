@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Analysts can assign, judge, re-rate, annotate, escalate, close and reopen incidents. Each change needs a reason, and is refused if the incident changed since it was opened (S9.1).
+- The assistant can draft such a change on a card, which a person confirms or rejects. Drafts and outcomes are logged (S9.2).
+- Each incident shows its history, with a check that no entry was altered (S9.3).
 - The page shows an estimate of the free LLM allowance that is left today (S6.6).
 - `npm run dev` now uses recorded LLM replies, so it costs nothing and needs no Cloudflare login. `npm run dev:llama` uses the real one (S6.6).
 - Fixed a way for hostile traffic to forge facts for the LLM with line breaks. Explanations with links or HTML are refused. Added ten injection attempts as tests (S6.5).

@@ -1,6 +1,6 @@
 /** The chat panel. Plain JavaScript in the style of Cloudflare's llm-chat-app-template. */
-import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage } from "../../src/shared";
-import { visitorHeader } from "./api";
+import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, Proposal } from "../../src/shared";
+import { call, visitorHeader } from "./api";
 import { words } from "./format";
 
 /** What the page can do with a chat panel. */
@@ -17,6 +17,8 @@ export interface ChatPanel {
 export interface ChatEvents {
   /** The analyst chose an incident in an answer. */
   onIncident(id: string): void;
+  /** An incident was changed. */
+  onAction(id: string): void;
   /** Another chat is shown, or the current one has new messages. */
   onChange(chat: string): void;
 }
@@ -29,6 +31,7 @@ interface Piece {
   response?: string;
   incidents?: IncidentPage;
   chats?: ChatSummary[];
+  proposal?: Proposal;
   error?: string;
 }
 
@@ -62,6 +65,52 @@ function incidentList({ total, incidents }: IncidentPage, onIncident: (id: strin
   return box;
 }
 
+/** Builds the card for a drafted change. Nothing is sent until the analyst confirms or rejects it. */
+function proposalCard(proposal: Proposal, { onIncident, onAction }: Pick<ChatEvents, "onIncident" | "onAction">): HTMLElement {
+  const { id, incident, action, value, from, to, revision, evidence, outcome } = proposal;
+  const card = make("div", "proposal");
+  const title = make("strong", "", `${words(action)} `);
+  const open = make("button", "link", incident);
+  open.type = "button";
+  open.onclick = () => onIncident(incident);
+  title.append(open);
+  const reason = make("textarea");
+  reason.value = proposal.reason;
+  reason.maxLength = 1_000;
+  reason.setAttribute("aria-label", "Reason");
+  const result = make("p");
+  result.setAttribute("role", "status");
+  const buttons = make("div", "controls");
+  const confirm = make("button", "", "Confirm");
+  const reject = make("button", "", "Reject");
+  buttons.append(confirm, reject);
+  const change = make("p", "", `Change: ${from ? `${from} to ` : ""}${to}`);
+  card.append(title, change, make("small", "", `Evidence: ${evidence.join(", ")}`), reason, buttons, result);
+
+  /** Shows what became of the change. */
+  const settle = (text: string) => {
+    buttons.remove();
+    reason.disabled = true;
+    result.textContent = text;
+  };
+  /** Sends the analyst's decision. */
+  const decide = async (path: string, body: object, text: string) => {
+    confirm.disabled = reject.disabled = true;
+    try {
+      await call(`/incidents/${incident}/${path}`, body);
+      settle(text);
+      onAction(incident);
+    } catch (error) {
+      result.textContent = (error as Error).message;
+      confirm.disabled = reject.disabled = false;
+    }
+  };
+  confirm.onclick = () => decide("actions", { action, value, reason: reason.value, revision, proposal: id }, "Confirmed");
+  reject.onclick = () => decide("reject", { proposal: id }, "Rejected");
+  if (outcome) settle(outcome === "confirmed" ? "Confirmed" : "Rejected");
+  return card;
+}
+
 /** Reads a streamed answer. Throws if it stops before the end. */
 async function* readPieces(stream: ReadableStream<Uint8Array>): AsyncGenerator<Piece> {
   const reader = stream.getReader();
@@ -81,7 +130,7 @@ async function* readPieces(stream: ReadableStream<Uint8Array>): AsyncGenerator<P
 }
 
 /** Builds the chat panel inside an element and loads the analyst's current chat. */
-export function openChat(root: HTMLElement, { onIncident, onChange }: ChatEvents, retryMs = 2_000): ChatPanel {
+export function openChat(root: HTMLElement, { onIncident, onAction, onChange }: ChatEvents, retryMs = 2_000): ChatPanel {
   const messages = make("div", "chat-messages");
   const typing = make("div", "typing-indicator", "The assistant is thinking...");
   const form = make("form", "message-input");
@@ -136,6 +185,10 @@ export function openChat(root: HTMLElement, { onIncident, onChange }: ChatEvents
         text.before(incidentList(page, onIncident));
         scroll();
       },
+      addProposal(proposal: Proposal) {
+        text.before(proposalCard(proposal, { onIncident, onAction }));
+        scroll();
+      },
       addChats(chats: ChatSummary[]) {
         const list = make("ul");
         for (const { id, title, owner } of chats) {
@@ -171,10 +224,11 @@ export function openChat(root: HTMLElement, { onIncident, onChange }: ChatEvents
       if (view !== mine) return;
       messages.replaceChildren();
       add("assistant", GREETING);
-      for (const { role, content, lists, chats, author } of history.messages) {
+      for (const { role, content, lists, chats, proposals, author } of history.messages) {
         const message = add(role, content, author);
         for (const page of lists) message.addList(page);
         if (chats.length) message.addChats(chats);
+        for (const proposal of proposals) message.addProposal(proposal);
       }
       answering = history.answering;
     } catch {
@@ -198,9 +252,10 @@ export function openChat(root: HTMLElement, { onIncident, onChange }: ChatEvents
       let message: ReturnType<typeof add> | undefined;
       for await (const piece of readPieces(response.body)) {
         if (view !== mine) return;
-        if (!piece.response && !piece.incidents && !piece.chats && !piece.error) continue;
+        if (!piece.response && !piece.incidents && !piece.chats && !piece.proposal && !piece.error) continue;
         message ??= add("assistant");
         if (piece.incidents) message.addList(piece.incidents);
+        else if (piece.proposal) message.addProposal(piece.proposal);
         else if (piece.chats) message.addChats(piece.chats);
         else message.addText(piece.response ?? piece.error ?? "");
       }

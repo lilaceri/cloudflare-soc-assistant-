@@ -89,3 +89,14 @@ test("a long chat is also shortened by its length, but the question is always se
   expect(sent.join("").length).toBeLessThanOrEqual(8_000);
   expect(sent.at(-1)).toBe(turns[6].content);
 });
+
+test.each([
+  ["Please check the card. Nothing changes until you confirm it.", "escalate", 1],
+  ["That is not possible: a verdict is needed: true_positive, false_positive, benign, inconclusive.", "close", 0],
+])("a request for a change ends with a fixed text, without asking the LLM again: %s", async (text, action, cards) => {
+  const { ai, inputs } = fakeAi([{ name: "propose_action", args: { id: "test-1", action, reason: "x" } }], ["Done!"]);
+  const pieces = await ask(ai);
+  expect(pieces.filter((piece) => "proposal" in piece)).toHaveLength(cards);
+  expect(textOf(pieces)).toBe(text);
+  expect(inputs).toHaveLength(1);
+});

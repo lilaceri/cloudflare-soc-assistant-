@@ -89,6 +89,8 @@ export interface ChatMessage {
   author?: string;
   /** Earlier chats that the answer points to. */
   chats: ChatSummary[];
+  /** Changes that the LLM drafted. */
+  proposals: Proposal[];
 }
 
 /** A chat, and whether an answer is still being written. */
@@ -118,4 +120,40 @@ export interface ChatSummary {
   mine: boolean;
   /** Text around the words that were searched for. */
   excerpt?: string;
+}
+
+export const ACTIONS = ["assign", "verdict", "severity", "note", "escalate", "close", "reopen"] as const;
+export const VERDICTS = ["true_positive", "false_positive", "benign", "inconclusive"] as const;
+
+/** Something that an analyst does to an incident. */
+export interface ActionRequest {
+  action: (typeof ACTIONS)[number];
+  /** The new verdict or severity. When closing, the verdict if there is none yet. */
+  value?: string;
+  /** Why, or the text of a note. */
+  reason: string;
+  /** The incident's revision when the analyst saw it. */
+  revision: number;
+  /** The LLM's proposal that this confirms. */
+  proposal?: string;
+}
+
+/** A change drafted by the LLM, which waits for a person. */
+export interface Proposal extends ActionRequest {
+  id: string;
+  incident: string;
+  /** What would change, such as `new` to `closed`. */
+  from: string;
+  to: string;
+  /** IDs of the incident's evidence. */
+  evidence: string[];
+  outcome?: "confirmed" | "rejected";
+}
+
+/** One line of an incident's history. */
+export interface TimelineEntry {
+  event: string;
+  actor: string;
+  detail: Record<string, unknown>;
+  created_at: number;
 }

@@ -86,8 +86,22 @@ export async function archiveChat(db: D1Database, chat: string, person: Person):
   return meta.changes > 0;
 }
 
-/** Replaces the details of listed incidents that may have changed since the messages were saved. */
+/** Brings saved messages up to date: the details of listed incidents, and what became of proposals. */
 export async function withCurrentStatus(db: Database, messages: ChatMessage[]): Promise<ChatMessage[]> {
+  const proposals = messages.flatMap((message) => message.proposals);
+  if (proposals.length) {
+    const { results } = await db
+      .prepare(
+        `SELECT event, detail ->> 'proposal' AS id FROM audit
+         WHERE subject IN (SELECT value FROM json_each(?)) AND event <> 'proposed' AND detail ->> 'proposal' IS NOT NULL`,
+      )
+      .bind(JSON.stringify(proposals.map(({ incident }) => incident)))
+      .all<{ event: string; id: string }>();
+    const outcomes = new Map(
+      results.map(({ id, event }) => [id, event === "proposal_rejected" ? "rejected" : "confirmed"] as const),
+    );
+    for (const proposal of proposals) proposal.outcome = outcomes.get(proposal.id);
+  }
   const ids = new Set(messages.flatMap(({ lists }) => lists.flatMap((page) => page.incidents.map(({ id }) => id))));
   if (!ids.size) return messages;
   const { results } = await db

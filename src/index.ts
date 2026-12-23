@@ -1,13 +1,15 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
+import { getTimeline, Refusal, rejectProposal, takeAction } from "./actions.ts";
 import { neuronsLeft } from "./allowance.ts";
-import { addToLog } from "./audit.ts";
+import { addToLog, findTampering } from "./audit.ts";
 import type { Chat } from "./chat.ts";
 import { explainIncident } from "./explain.ts";
 import { archiveChat, chatsAbout, listChats, withCurrentStatus } from "./history.ts";
 import { identify, type Person } from "./identity.ts";
 import { languageModel } from "./llm.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
+import type { ActionRequest } from "./shared.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
 import type { Window } from "./window.ts";
 
@@ -37,13 +39,26 @@ export interface Env {
 
 const refuse = (error: string) => Response.json({ error }, { status: 400 });
 
-/** Answers requests to read or explain incidents, or returns null if the address is unknown. */
+/** Answers requests to read, explain or change incidents, or returns null if the address is unknown. */
 async function incidents(request: Request, env: Env, person: Person): Promise<Response | null> {
   const { pathname, searchParams } = new URL(request.url);
   const [, explained] = pathname.match(/^\/api\/incidents\/([\w-]+)\/explanation$/) ?? [];
   if (explained && request.method === "POST") {
     const explanation = await explainIncident(languageModel(env), env.DB, explained);
     return explanation && Response.json(explanation);
+  }
+  const [, changed, change] = pathname.match(/^\/api\/incidents\/([\w-]+)\/(actions|reject)$/) ?? [];
+  if (changed && request.method === "POST") {
+    try {
+      const body = await request.json<ActionRequest & { proposal: string }>();
+      if (change === "actions") return Response.json(await takeAction(env.DB, changed, person, body));
+      await rejectProposal(env.DB, changed, person, body.proposal);
+      return Response.json({ rejected: true });
+    } catch (error) {
+      if (error instanceof Refusal) return Response.json({ error: error.message }, { status: error.status });
+      if (error instanceof SyntaxError) return refuse("the request is not valid JSON");
+      throw error;
+    }
   }
   if (request.method !== "GET") return null;
   if (pathname === "/api/incidents") {
@@ -52,8 +67,13 @@ async function incidents(request: Request, env: Env, person: Person): Promise<Re
     const [severity, status] = ["severity", "status"].map((name) => searchParams.get(name) ?? undefined);
     return Response.json(await listIncidents(env.DB, { from, to, severity, status }));
   }
-  const [, id, part] = pathname.match(/^\/api\/incidents\/([\w-]+)\/?(evidence|chats)?$/) ?? [];
+  const [, id, part] = pathname.match(/^\/api\/incidents\/([\w-]+)\/?(evidence|chats|timeline|integrity)?$/) ?? [];
   if (!id) return null;
+  if (part === "timeline") return Response.json(await getTimeline(env.DB, id, person));
+  if (part === "integrity") {
+    const broken_at = await findTampering(env.DB, id);
+    return Response.json({ intact: broken_at === null, broken_at });
+  }
   if (part === "chats") return Response.json(await chatsAbout(env.DB, person, id));
   if (part) {
     const evidence = await getEvidence(env.DB, id);

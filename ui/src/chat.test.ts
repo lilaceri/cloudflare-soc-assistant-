@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ChatHistory, ChatMessage, IncidentPage } from "../../src/shared";
+import type { ChatHistory, ChatMessage, IncidentPage, Proposal } from "../../src/shared";
 import { type ChatPanel, openChat } from "./chat";
 
 const list: IncidentPage = {
@@ -27,6 +27,7 @@ const message = (role: ChatMessage["role"], content: string, lists: IncidentPage
   lists,
   tools: [],
   chats: [],
+  proposals: [],
   created_at: 0,
 });
 /** Returns a streamed reply, cut in the middle of an event. */
@@ -50,6 +51,7 @@ let saved: ChatHistory;
 let reply: () => Promise<Response>;
 const opened = vi.fn();
 const changed = vi.fn();
+const acted = vi.fn();
 const sent = vi.fn();
 
 beforeEach(() => {
@@ -71,7 +73,7 @@ afterEach(() => {
 const shown = () => [...root.querySelectorAll(".message")].map((m) => m.textContent);
 /** Opens the panel and sends a question. */
 async function ask(question: string, incident?: string) {
-  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed, onAction: acted }, 5);
   await vi.waitFor(() => expect(root.querySelector("textarea")?.disabled).toBe(false));
   panel.setIncident(incident);
   (root.querySelector("textarea") as HTMLTextAreaElement).value = question;
@@ -116,7 +118,7 @@ test("text is never read as HTML", async () => {
 
 test("a saved chat is shown again, and an answer that is still being written is fetched when ready", async () => {
   saved = { messages: [message("user", "Hi")], answering: true };
-  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed, onAction: acted }, 5);
   await vi.waitFor(() => expect(shown()).toContain("Hi"));
   expect(root.querySelector("textarea")?.disabled).toBe(true);
   saved = { messages: [message("user", "Hi"), message("assistant", "Hello", [list])], answering: false };
@@ -161,13 +163,13 @@ test("the chat stays the same after a reload, until a new one is started", async
 });
 
 test("visitors are told that chats are public", () => {
-  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed, onAction: acted }, 5);
   expect(root.textContent).toContain("Everyone can read and continue every chat");
 });
 
 test("each question shows who asked it", async () => {
   saved.messages = [{ ...message("user", "Hi"), author: "Analyst 4F2A" }];
-  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed, onAction: acted }, 5);
   await vi.waitFor(() => expect(root.querySelector(".user-message .author")?.textContent).toBe("Analyst 4F2A"));
 });
 
@@ -193,4 +195,59 @@ test("chats found by the assistant can be opened, and the list hears about new m
   await vi.waitFor(() => expect(changed).toHaveBeenCalled());
   ([...root.querySelectorAll(".message button")].find((b) => b.textContent === "Old scan") as HTMLButtonElement).click();
   await vi.waitFor(() => expect(localStorage.getItem("chat")).toBe("chat-9"));
+});
+
+const proposal: Proposal = {
+  id: "p-1",
+  incident: "INC-1",
+  action: "close",
+  value: "benign",
+  from: "new",
+  to: "closed as benign",
+  reason: "Known scanner",
+  revision: 3,
+  evidence: ["INC-1-5000"],
+};
+/** Finds a button in the panel by its text. */
+const button = (text: string) => [...root.querySelectorAll("button")].find((b) => b.textContent === text) as HTMLButtonElement;
+
+test("a drafted change shows as a card, and is sent only when confirmed, with the edited reason", async () => {
+  reply = async () => streamed({ proposal }, { response: "Please confirm." });
+  await ask("Close it");
+  await vi.waitFor(() => expect(root.textContent).toContain("Please confirm."));
+  for (const text of ["INC-1", "new", "closed as benign", "INC-1-5000"])
+    expect(root.querySelector(".proposal")?.textContent).toContain(text);
+  expect(sent).toHaveBeenCalledTimes(1);
+  const reason = root.querySelector(".proposal textarea") as HTMLTextAreaElement;
+  expect(reason.value).toBe("Known scanner");
+  reason.value = "Our own scanner";
+  reply = async () => Response.json({});
+  button("Confirm").click();
+  await vi.waitFor(() => expect(root.querySelector(".proposal")?.textContent).toContain("Confirmed"));
+  const [url, body] = sent.mock.calls[1];
+  expect(url).toBe("/api/incidents/INC-1/actions");
+  expect(body).toEqual({ action: "close", value: "benign", reason: "Our own scanner", revision: 3, proposal: "p-1" });
+  expect(acted).toHaveBeenCalledWith("INC-1");
+  expect(button("Confirm")).toBeUndefined();
+});
+
+test("a rejected change is only logged", async () => {
+  reply = async () => streamed({ proposal });
+  await ask("Close it");
+  await vi.waitFor(() => expect(button("Reject")).toBeDefined());
+  reply = async () => Response.json({});
+  button("Reject").click();
+  await vi.waitFor(() => expect(root.querySelector(".proposal")?.textContent).toContain("Rejected"));
+  expect(sent.mock.calls[1].slice(0, 2)).toEqual(["/api/incidents/INC-1/reject", { proposal: "p-1" }]);
+});
+
+test("a refused change says why, and a decided one cannot be decided again", async () => {
+  saved.messages = [{ ...message("assistant", "Card"), proposals: [proposal, { ...proposal, id: "p-2", outcome: "confirmed" }] }];
+  reply = async () => Response.json({ error: "the incident has changed" }, { status: 409 });
+  panel = openChat(root, { onIncident: opened, onChange: changed, onAction: acted }, 5);
+  await vi.waitFor(() => expect(root.querySelectorAll(".proposal")).toHaveLength(2));
+  expect([...root.querySelectorAll("button")].filter((b) => b.textContent === "Confirm")).toHaveLength(1);
+  button("Confirm").click();
+  await vi.waitFor(() => expect(root.textContent).toContain("the incident has changed"));
+  expect(acted).not.toHaveBeenCalled();
 });

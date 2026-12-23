@@ -233,3 +233,41 @@ small {
 .send-button:disabled {
   background: var(--muted);
 }
+.actions form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 32rem;
+  margin-top: 0.5rem;
+}
+.actions form button,
+.actions form select {
+  justify-self: start;
+}
+.actions textarea,
+.proposal textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}
+[aria-pressed="true"] {
+  background: #fff2e6;
+}
+.timeline {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.proposal {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.proposal small,
+.proposal textarea {
+  display: block;
+  margin: 0.5rem 0;
+}

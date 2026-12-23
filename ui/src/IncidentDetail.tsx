@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ChatSummary, Evidence, Explanation, Incident } from "./api";
 import { words } from "./format";
 
@@ -8,18 +9,30 @@ export function IncidentDetail({
   explanation,
   chats,
   onChat,
+  children,
 }: {
   incident: Incident;
   evidence: Evidence[];
   explanation?: Explanation;
   chats: ChatSummary[];
   onChat: (id: string) => void;
+  /** The buttons for changing the incident. */
+  children?: ReactNode;
 }) {
   const { evaluation } = incident;
   const metrics = (["precision", "recall", "f1"] as const).filter((name) => name in evaluation);
   return (
     <section className="detail">
       <h2>{`${incident.id}: ${words(incident.attack_type)}`}</h2>
+      <p>
+        {[
+          `Severity ${incident.severity}`,
+          words(incident.status),
+          incident.verdict ? `verdict ${words(incident.verdict)}` : "no verdict yet",
+          incident.assignee ? `assigned to ${incident.assignee}` : "not assigned",
+        ].join(", ")}
+      </p>
+      {children}
       <p>{`Model score ${incident.score.toFixed(2)}. It alerts above ${incident.threshold.toFixed(2)}.`}</p>
       <h3>Why it was flagged</h3>
       {!explanation && <p>Writing the explanation...</p>}

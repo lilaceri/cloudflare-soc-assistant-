@@ -1,5 +1,6 @@
 /** Talks to the backend. */
 import type {
+  ActionRequest,
   ChatSummary,
   Evidence,
   Explanation,
@@ -7,10 +8,11 @@ import type {
   IncidentPage,
   IncidentSummary,
   SimulatorStatus,
+  TimelineEntry,
   WindowStatus,
 } from "../../src/shared";
 
-export type { ChatSummary, Evidence, Explanation, Incident, IncidentPage, IncidentSummary };
+export type { ActionRequest, ChatSummary, Evidence, Explanation, Incident, IncidentPage, IncidentSummary, TimelineEntry };
 
 /** The reply of GET /api/stream. */
 export interface StreamStatus {

@@ -30,6 +30,8 @@ The demo is shared:
   - "Show me only the high severity ones"
   - "Why was this flagged?" (about the incident that is open)
 - **Keeps every chat.** Chats are listed beside the incidents. Anyone can search, read and continue them, and the assistant can look up what was said before.
+- **Records decisions.** Assign an incident to yourself, set a verdict, change its severity, add a note, escalate, close or reopen it. Every change needs a reason. You can also ask in the chat: the assistant drafts the change on a card, and nothing happens until you confirm it.
+- **Keeps a history.** Each incident lists who did what and when, and a button checks that no entry was altered.
 - **Lets you stage an attack.** You can start, speed up and stop the simulated traffic, and inject any of 26 scenarios.
 
 ## How it works
@@ -49,7 +51,7 @@ flowchart LR
 2. **Rolling window:** checks each batch, removes secrets such as passwords, stores it, and scores every client's last 60 seconds.
 3. **Incidents:** clients that score above the threshold are saved with their reasons, attack group, severity and evidence. A client's later alerts join its open incident.
 4. **Explanation:** written when an incident is first opened, then saved. It may only cite evidence that exists. If the LLM fails, a template built from the stored reasons is shown.
-5. **Chat:** Llama looks facts up with five read-only tools: list incidents, get incident, get traffic, search chats and get metrics. Incident lists on screen come straight from the database, not from the LLM's text.
+5. **Chat:** Llama looks facts up with five read-only tools: list incidents, get incident, get traffic, search chats and get metrics. A sixth drafts a change for a person to confirm. Incident lists on screen come straight from the database, not from the LLM's text.
 
 | Part | Technology |
 |---|---|
@@ -154,7 +156,7 @@ The full dataset, the trained model and other generated files are not in Git. Th
 
 ## Security
 
-- **The assistant can only read.** Its view of the database refuses anything except a single `SELECT`.
+- **The assistant can only read and draft.** Its view of the database refuses anything except a single `SELECT`.
 - **Traffic is treated as hostile.** Attackers control URLs and form text, so the LLM is told to treat them as data. The page shows all text as plain text, so links, images and HTML never work. Ten injection attempts against the real Llama had no effect, though a small test like this cannot prove that none ever will.
 - **Secrets are removed** before traffic is stored.
 - **History is tamper-evident.** Detections, questions, answers and evidence views go into a log whose entries are linked by hashes. A check finds altered or missing entries, except the newest ones. Someone with full database access could still rewrite the whole log.
@@ -165,11 +167,11 @@ The full dataset, the trained model and other generated files are not in Git. Th
 
 - **Slow or spread-out attacks are missed.** The window covers 60 seconds and one client at a time. Prompt injection, serialised objects and stock hoarding are not detected either. With one recording of each scenario, 19 of the 26 were flagged.
 - **The LLM can be wrong.** Its suggested attack type can change between runs of the same incident.
-- **Incidents are view-only.** Analysts cannot yet assign, close or judge them in the app.
+- **Names are not proof of identity.** Without sign-in, clearing the browser's data gives a visitor a new name.
 - **Old incidents and chats are not deleted automatically yet.** The design calls for 7 days for raw traffic and 6 months for the rest.
 - **The simulator stops after 2 hours** of traffic.
 
-Planned work, including analyst actions, an incident timeline and a graph of related incidents, is tracked in the [issues](https://github.com/lilaceri/cloudflare-soc-assistant-/issues).
+Planned work, including a graph of related incidents, is tracked in the [issues](https://github.com/lilaceri/cloudflare-soc-assistant-/issues).
 
 ## Further reading
 

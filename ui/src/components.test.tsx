@@ -127,3 +127,9 @@ test("the page shows the estimated LLM allowance that is left", () => {
   expect(controls({ ...status(false), neurons_left: 0 })).toContain("used up until 00:00 UTC");
   expect(controls({ ...status(false), neurons_left: 30 })).toContain("under 1%");
 });
+
+test("the details show who has the incident, its status and its verdict", () => {
+  const taken = { ...incident, assignee: "Analyst 4F2A", verdict: "false_positive" };
+  const html = renderToStaticMarkup(<IncidentDetail incident={taken} evidence={[]} chats={[]} onChat={() => undefined} />);
+  for (const text of ["in progress", "Analyst 4F2A", "false positive", "high"]) expect(html).toContain(text);
+});

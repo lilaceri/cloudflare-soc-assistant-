@@ -1,5 +1,6 @@
 import { env as bindings, runInDurableObject, SELF } from "cloudflare:test";
 import { expect, test, vi } from "vitest";
+import { takeAction } from "./actions.ts";
 import { neuronsLeft } from "./allowance.ts";
 import type { Chat } from "./chat.ts";
 import { visitor } from "./identity.ts";
@@ -130,7 +131,7 @@ test("a second question must wait for the first answer", async () => {
   const { stub, situation } = await setUp(["One"], ["Two"]);
   await runInDurableObject(stub, (chat: Chat) => {
     const { run } = chat.ai;
-    chat.ai = { run: (...input) => scheduler.wait(100).then(() => run(...input)) };
+    chat.ai = { run: (...input) => scheduler.wait(800).then(() => run(...input)) };
   });
   const first = await stub.ask("One", situation);
   expect(await stub.history()).toMatchObject({ answering: true, messages: [{ content: "One" }] });
@@ -168,4 +169,28 @@ test("a chat can be archived through the API by its own browser, and found from 
   expect(await archive({ "x-visitor": "browser-2" })).toBe(403);
   expect(await archive({})).toBe(403);
   expect(await archive({ "x-visitor": "browser-1" })).toBe(200);
+});
+
+test("a drafted change is logged and saved with the answer, and later shows its outcome", async () => {
+  await addIncident(DB, "INC-10");
+  const args = { id: "INC-10", action: "close", value: "benign", reason: "Known scanner" };
+  const { id, stub, situation } = await setUp([{ name: "propose_action", args }], ["Please confirm."]);
+  expect(await read(await stub.ask("Close it as benign", { ...situation, openIncident: "INC-10" }))).toContain('"proposal":{');
+  const [proposal] = (await stub.history()).messages[1].proposals;
+  expect(proposal).toMatchObject({ incident: "INC-10", from: "new", to: "closed as benign" });
+  const logged = await DB.prepare("SELECT actor, detail FROM audit WHERE event = 'proposed'").first<{
+    actor: string;
+    detail: string;
+  }>();
+  expect(logged?.actor).toBe("Llama");
+  expect(JSON.parse(logged?.detail ?? "")).toMatchObject({ proposal: proposal.id, action: "close" });
+  /** Reads the outcome that the page would show. */
+  const outcome = async () => {
+    const reply = await SELF.fetch(`https://api.example/api/chats/${id}/messages`);
+    return ((await reply.json()) as { messages: { proposals: { outcome?: string }[] }[] }).messages[1].proposals[0].outcome;
+  };
+  expect(await outcome()).toBeUndefined();
+  const { action, value, reason, revision } = proposal;
+  await takeAction(DB, "INC-10", person, { action, value, reason, revision, proposal: proposal.id });
+  expect(await outcome()).toBe("confirmed");
 });

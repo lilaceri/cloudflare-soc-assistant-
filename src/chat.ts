@@ -8,7 +8,7 @@ import { saveMessage } from "./history.ts";
 import type { Person } from "./identity.ts";
 import type { Env } from "./index.ts";
 import { languageModel } from "./llm.ts";
-import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, ToolUse } from "./shared.ts";
+import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, Proposal, ToolUse } from "./shared.ts";
 
 /** What comes along with a question. */
 export interface Situation {
@@ -45,8 +45,8 @@ export class Chat extends DurableObject<Env> {
       "SELECT role, content, detail, created_at FROM messages ORDER BY id",
     );
     const messages = rows.toArray().map(({ detail, ...message }) => {
-      const { lists = [], tools = [], chats = [], author } = JSON.parse(detail);
-      return { ...message, lists, tools, chats, author };
+      const { lists = [], tools = [], chats = [], proposals = [], author } = JSON.parse(detail);
+      return { ...message, lists, tools, chats, proposals, author };
     });
     return { messages, answering: this.answering };
   }
@@ -75,16 +75,27 @@ export class Chat extends DurableObject<Env> {
     /** Sends one event. It does not wait for the reader, who may have gone. */
     const send = (data: string) => void writer.write(encoder.encode(`data: ${data}\n\n`)).catch(() => undefined);
     let content = "";
-    const detail = { tools: [] as ToolUse[], lists: [] as IncidentPage[], chats: [] as ChatSummary[], neurons: 0 };
+    const detail = {
+      tools: [] as ToolUse[],
+      lists: [] as IncidentPage[],
+      chats: [] as ChatSummary[],
+      proposals: [] as Proposal[],
+      neurons: 0,
+    };
     try {
       const { messages } = await this.history();
-      const context = { now: new Date(), timeZone, chat };
+      const context = { now: new Date(), timeZone, chat, analyst: situation.person.name };
       for await (const piece of answer(this.ai, this.env.DB, messages, context, openIncident)) {
         send(JSON.stringify(piece));
         if ("response" in piece) content += piece.response;
         else if ("tool" in piece) detail.tools.push(piece);
         else if ("incidents" in piece) detail.lists.push(piece.incidents);
-        else if ("chats" in piece) detail.chats.push(...piece.chats);
+        else if ("proposal" in piece) {
+          detail.proposals.push(piece.proposal);
+          const { id, incident, action, from, to, reason } = piece.proposal;
+          const drafted = { proposal: id, action, from, to, reason };
+          await addToLog(this.env.DB, { subject: incident, event: "proposed", actor: "Llama", detail: drafted });
+        } else if ("chats" in piece) detail.chats.push(...piece.chats);
         else detail.neurons = piece.neurons;
       }
     } catch (error) {
@@ -96,7 +107,7 @@ export class Chat extends DurableObject<Env> {
       send(JSON.stringify({ error: reason }));
     }
     await addNeurons(this.env.DB, detail.neurons).catch((error) => console.error("neurons not counted:", error));
-    if (content || detail.lists.length || detail.chats.length) {
+    if (content || detail.lists.length || detail.chats.length || detail.proposals.length) {
       const looked = detail.tools.flatMap(({ input }) => input.match(/INC-\w+/g) ?? []);
       await this.record("assistant", content, situation, looked, detail).catch((error) =>
         console.error("answer not saved:", error),

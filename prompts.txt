@@ -265,3 +265,15 @@ A: Whoever started it
 
 [2026-12-23 21:58] Q: How should the Neo4j login be stored?
 A: I'll store it
+
+[2026-12-23 22:40] Q: May an incident be closed without a verdict?
+A: Verdict required
+
+[2026-12-23 22:40] Q: Who can an incident be assigned to?
+A: Only yourself
+
+[2026-12-23 22:40] Q: Should any action change a new incident's status?
+A: Move to in progress
+
+[2026-12-23 22:40] Q: What should the reset delete?
+A: Everything
