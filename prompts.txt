@@ -55,6 +55,9 @@ create a prompts.txt file which includes all my past prompts relating to this pr
 18. [2026-12-23 15:28]
 yes, commit and push to main, and close issue #9
 
+19. [2026-12-23 15:37]
+Help me compare and evaluate different data science approaches. Design evaluation rubric to compare a multi-variate one class svm, isolation forest, and an XG-boost-LR. Evaluation should focus on precision / recall / f1 of malicious events and include detailed breakdown of false-positives of both benign anomalies and normal behaviour.
+
 Answers to Claude's questions
 -----------------------------
 
