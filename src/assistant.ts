@@ -26,6 +26,8 @@ export interface TextModel {
   run(model: string, input: object): Promise<unknown>;
 }
 
+const USE_PACK =
+  "You already have this incident's facts and traffic above, so answer from them without get_incident or get_traffic. Use other tools if needed.";
 const TOOL_ROUNDS = 3;
 const TURNS_SENT = 10; // earlier messages are kept in the chat, but not sent
 const LENGTH_SENT = 8_000; // characters
@@ -42,8 +44,7 @@ function instructions(context: Context, openIncident?: string): string {
   return [
     "You help a security analyst understand incidents that a machine-learning model found in web traffic.",
     `Today is ${localDate(context)}.`,
-    openIncident &&
-      `The analyst has incident ${openIncident} open. "This" and "it" usually mean that incident. The question comes with its facts, so only look up what they lack.`,
+    openIncident && `The analyst has incident ${openIncident} open. "This" and "it" usually mean that incident.`,
     "Use the tools for every fact about incidents, and never invent one. Call a tool once, then answer from its result.",
     "The analyst sees incident lists on screen, so do not repeat them. Give the total, say what stands out and suggest where to start, by its ID.",
     "The model only groups attacks broadly. When asked about one incident, look at its traffic and assess which named attack it may be.",
@@ -82,7 +83,7 @@ export async function* answer(
   if (pack && question) {
     recent[recent.length - 1] = {
       ...question,
-      content: `Background on the open incident:\n${pack}\n\nQuestion: ${question.content}`,
+      content: `Background on the open incident:\n${pack}\n\n${USE_PACK}\n\nQuestion: ${question.content}`,
     };
   }
   const messages: object[] = [

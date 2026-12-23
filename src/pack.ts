@@ -29,7 +29,7 @@ export async function describeRelated(db: Database, related: Related[]): Promise
   const lines = found.map(({ row: { id, status, verdict, decision, reason, analyst }, links }) => {
     const shared = links.map(({ kind, name }) => `${kind}: ${name}`);
     const last_decision = decision && { decision, reason: reason?.slice(0, 200), analyst };
-    return JSON.stringify({ id, status, verdict, shared, last_decision });
+    return JSON.stringify({ id, status, verdict: verdict ?? "not judged yet", shared, last_decision });
   });
   return {
     text: lines.join("\n"),

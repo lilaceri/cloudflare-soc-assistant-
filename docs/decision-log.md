@@ -52,3 +52,4 @@
 | 2026-12-23 | Keep Neo4j, with its login stored only in the live backend | Accepted by the owner | The graph can therefore only be tried on the live demo; tests use a stand-in |
 | 2026-12-23 | Rank related incidents by how rare the thing they share is | Accepted | Sharing one payload says more than sharing the home page |
 | 2026-12-23 | Prepare only the related incidents in advance, and read the rest of the pack fresh from D1 | Accepted | The graph is the slow part. Statuses stay current without rebuilding |
+| 2026-12-23 | Delete the second Worker, `cloudflare-soc-assistant`, that Cloudflare built from GitHub after every push | Accepted by the owner | It took over the graph sync Workflow. Deploy only with `npm run deploy` |
