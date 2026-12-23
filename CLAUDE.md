@@ -30,6 +30,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-eval.txt
 .venv/bin/python -m mypy --strict --ignore-missing-imports detector_eval             # types
 ruff check --line-length 130 detector_eval tests                                     # lint; ruff is not in the requirements file
 .venv/bin/python -m detector_eval                                                    # run it; needs data/full/
+.venv/bin/python -m detector_eval.ensemble_run fit                                   # ensemble evaluation, step 1
+.venv/bin/python -m detector_eval.ensemble_run test 101                              # step 2, for seeds 101 to 105
 ```
 
 The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
@@ -50,7 +52,10 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 
 - `docs/detector-evaluation.md` holds the rubric (sections 1 to 5, fixed before any run) and the results. Do not change the rubric to suit a result.
 - In `detector_eval/`, each client window becomes one row of `FEATURES`. Every detector returns one score per window, each event takes the highest score of the windows containing it, and all thresholds and metrics work on those event scores.
-- The test set has been used. Tune on validation only.
+- The original test set and those with seeds 101 to 105 have been used. Tune on validation only, and use new seeds for a fresh test.
+- `docs/ensemble-evaluation.md` tests additions to XGBoost + LR (`ensemble.py`), with its own plan fixed in advance.
+- Loading one data set takes about 1 GB of memory. Run at most two or three at once; running five has exhausted a 16 GB laptop.
+- Never run XGBoost in a process that later forks workers, because they can deadlock.
 - This is a Python experiment, not the production feature code.
 
 ## Architecture rules from the HLD
@@ -78,3 +83,4 @@ Mandatory type hints and Google-style docstrings for all functions and classes; 
 Abstraction discipline, security rules, and no credentials, datasets, weights or run outputs in Git.
 Documentation records in the same change: changelog, decision log, experiment log, and user docs.
 - do not recommend stuff unless asked
+- always try to do stuff in the most simple concise way that uses minimal resources and compute 

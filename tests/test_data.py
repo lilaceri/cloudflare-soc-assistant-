@@ -13,9 +13,9 @@ def write_lines(path: Path, rows: list[dict]) -> None:
     """Write gzipped NDJSON.
 
     >>> import tempfile
-    >>> p = Path(tempfile.mkdtemp()) / "a" / "b.gz"
-    >>> write_lines(p, [{"x": 1}])
-    >>> gzip.decompress(p.read_bytes())
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     write_lines(Path(folder) / "a" / "b.gz", [{"x": 1}])
+    ...     gzip.decompress((Path(folder) / "a" / "b.gz").read_bytes())
     b'{"x": 1}'
     """
     path.parent.mkdir(parents=True, exist_ok=True)

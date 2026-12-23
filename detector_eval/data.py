@@ -1,6 +1,7 @@
 """Load a data set and split it without separating related events."""
 import gzip
 import json
+import sys
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from pathlib import Path
@@ -20,7 +21,12 @@ def _read(path: Path) -> list[dict[str, Any]]:
     Returns:
         One dictionary per line.
     """
-    return [json.loads(line) for line in gzip.decompress(path.read_bytes()).splitlines()]
+    def share_text(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        """Reuse repeated text, which cuts memory use several times over."""
+        return {sys.intern(k): sys.intern(v) if isinstance(v, str) else v for k, v in pairs}
+
+    with gzip.open(path, "rt", encoding="utf-8") as lines:
+        return [json.loads(line, object_pairs_hook=share_text) for line in lines]
 
 
 def load_set(root: Path, name: str) -> tuple[list[Event], list[Label]]:

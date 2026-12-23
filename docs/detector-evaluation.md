@@ -180,7 +180,7 @@ No model reliably finds prompt injection. It reads like ordinary text, so it nee
 
 ## 9. How far to trust this
 
-- **The alert budgets were not met equally.** All thresholds aimed for 10 normal clients an hour. XGBoost + LR gives many clients the same score, so the threshold could only let through 2 or about 30 clients on half B, and it ended up stricter than allowed. The other two overshot, because 10 clients is a small basis for a threshold.
+- **The alert budgets were not met equally.** All thresholds aimed for 10 normal clients an hour. XGBoost + LR could only let through 2 or about 30 clients on half B, so it ended up stricter than allowed. *Corrected later:* the tie comes from the data. 28 normal clients have an identical window, a single request that got a 404 or 403, and this model ranks that window near the top. The other two overshot, because 10 clients is a small basis for a threshold.
 - **The ranking survives a correction.** As a side check, thresholds were set on the test set itself so that the models had similar false alerts (three seeds, not part of the score):
 
   | False alerts per hour | One-class SVM F1 / unseen recall | Isolation Forest | XGBoost + LR |

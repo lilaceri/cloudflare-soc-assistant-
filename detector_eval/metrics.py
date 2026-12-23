@@ -152,3 +152,51 @@ def band(value: float, limits: Sequence[float], higher_is_better: bool = True) -
         if value >= limit if higher_is_better else value <= limit:
             return points
     return 0
+
+
+def log_loss(log_odds: Floats, actual: Bools) -> float:
+    """Return the mean log loss of predicted probabilities.
+
+    Args:
+        log_odds: Predicted log-odds.
+        actual: Whether each case was positive.
+
+    Returns:
+        The loss; lower is better.
+    """
+    # log(1 + exp(-z)) for the true class, computed without overflow
+    return float(np.logaddexp(0.0, np.where(actual, -log_odds, log_odds)).mean())
+
+
+def calibration_error(log_odds: Floats, actual: Bools, bins: int = 10) -> float:
+    """Return the expected calibration error.
+
+    Args:
+        log_odds: Predicted log-odds.
+        actual: Whether each case was positive.
+        bins: Number of equal-width probability bins.
+
+    Returns:
+        The mean gap between predicted and actual rates, weighted by cases in each bin.
+    """
+    probability = 1 / (1 + np.exp(-np.clip(log_odds, -500, 500)))
+    which = np.minimum((probability * bins).astype(np.int64), bins - 1)
+    gaps = np.bincount(which, weights=probability - actual, minlength=bins)
+    return float(np.abs(gaps).sum() / len(actual))
+
+
+def paired_interval(differences: NDArray[np.float64], rounds: int = 2000, seed: int = 0) -> tuple[float, float, float]:
+    """Summarise paired differences between two detectors.
+
+    Args:
+        differences: One row per test set and one column per model seed.
+        rounds: Number of resamples of the test sets.
+        seed: Random seed.
+
+    Returns:
+        The mean difference and its 95% interval.
+    """
+    by_set = differences.mean(axis=1)
+    picks = np.random.default_rng(seed).integers(0, len(by_set), (rounds, len(by_set)))
+    low, high = np.quantile(by_set[picks].mean(axis=1), [0.025, 0.975])
+    return float(by_set.mean()), float(low), float(high)

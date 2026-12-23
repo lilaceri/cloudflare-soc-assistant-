@@ -2,6 +2,16 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E3. Diversified XGBoost + LR ensemble, 2026-12-23
+
+- **Question:** do diversified bases (D), two-phase interaction (T) and dynamic re-weighting (W) improve XGBoost + LR?
+- **Data:** training and validation as in E2; five new test sets, seeds 101 to 105. **Model seeds:** 0 to 2.
+- **Command:** `.venv/bin/python -m detector_eval.ensemble_run fit`, then `test 101` to `test 105`
+- **Settings:** depth 3, 50 trees per base, four bases, three re-weighting rounds. Not tuned.
+- **Result:** F1 of 0.835 (current), 0.836 (T), 0.854 (D+T) and 0.812 (D+T+W); unseen-type run recall of 46%, 57%, 56% and 43%.
+- **Failed runs:** one deadlocked, one timed out, one used up the computer's memory, and one was stopped by a memory cap. None produced results.
+- **Details:** [ensemble evaluation](ensemble-evaluation.md)
+
 ## E2. Detector comparison, 2026-12-23
 
 - **Question:** which of one-class SVM, Isolation Forest and XGBoost + LR best detects malicious events with few false alerts?

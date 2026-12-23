@@ -67,8 +67,7 @@ def event_scores(windows: Windows, scores: Floats, event_count: int) -> Floats:
         One score per event.
     """
     result = np.full(event_count, -np.inf)
-    for positions, score in zip(windows.members, scores):
-        result[positions] = np.maximum(result[positions], score)
+    np.maximum.at(result, np.concatenate(windows.members), np.repeat(scores, [len(m) for m in windows.members]))
     return result
 
 

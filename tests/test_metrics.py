@@ -2,7 +2,9 @@
 import numpy as np
 import pytest
 
-from detector_eval.metrics import Detection, band, best_f1_threshold, bootstrap_f1, budget_threshold, detection, group_max
+from detector_eval.metrics import (
+    Detection, band, best_f1_threshold, bootstrap_f1, budget_threshold, calibration_error, detection, group_max, log_loss,
+    paired_interval)
 
 
 def test_detection_ignores_cover_events() -> None:
@@ -76,3 +78,25 @@ def test_band_when_higher_is_better(value: float, expected: int) -> None:
 @pytest.mark.parametrize(("value", "expected"), [(5, 5), (6, 4), (40, 1), (41, 0)])
 def test_band_when_lower_is_better(value: float, expected: int) -> None:
     assert band(value, (5, 10, 15, 25, 40), higher_is_better=False) == expected
+
+
+def test_log_loss_of_even_odds_is_log_two() -> None:
+    assert log_loss(np.zeros(4), np.array([0, 1, 0, 1], bool)) == pytest.approx(np.log(2))
+
+
+def test_log_loss_stays_finite_when_certain_and_wrong() -> None:
+    assert np.isfinite(log_loss(np.array([1000.0]), np.array([False])))
+
+
+def test_calibration_error_is_zero_when_rates_match() -> None:
+    assert calibration_error(np.zeros(4), np.array([0, 1, 0, 1], bool)) == pytest.approx(0)
+
+
+def test_calibration_error_measures_overconfidence() -> None:
+    assert calibration_error(np.full(4, 50.0), np.array([0, 1, 0, 1], bool)) == pytest.approx(0.5)
+
+
+def test_paired_interval_surrounds_the_mean_and_ignores_seed_spread() -> None:
+    mean, low, high = paired_interval(np.array([[0.1, 0.3], [0.2, 0.4], [0.3, 0.5]]))
+    assert mean == pytest.approx(0.3)
+    assert low == pytest.approx(0.2) and high == pytest.approx(0.4)
