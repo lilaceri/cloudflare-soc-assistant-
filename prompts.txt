@@ -79,6 +79,9 @@ complete issue s4.3
 26. [2026-12-23 16:45]
 yes, push to main, close #14 and tick #13
 
+27. [2026-12-23 16:48]
+please complete the remaining issues working sequentially, if you do not know something ask a question do not make any assumptions or decisions yourself. Commit and push changes after each tickbox
+
 Answers to Claude's questions
 -----------------------------
 
