@@ -116,6 +116,9 @@ Please make a comprehensive readme
 38. [2026-12-23 21:40]
 I dont want there to be any sign in requirements, for the purpose of this demo, anyone who finds the github should be able to test out my app and pretend to be an analyst
 
+39. [2026-12-23 21:55]
+Ive updated the issues and got rid of things that arent needed, please complete the rest and ask questions if you need further input, do not make any decisions yourself
+
 Answers to Claude's questions
 -----------------------------
 
@@ -229,3 +232,36 @@ A: Score 12
 
 [2026-12-23 18:12] Q: Should an open incident's severity go up by itself?
 A: Yes, until a person acts
+
+[2026-12-23 21:58] Q: Whose chats should the chat history show?
+A: Everyone's
+
+[2026-12-23 21:58] Q: Where should the analyst's name come from?
+A: Automatic name
+
+[2026-12-23 21:58] Q: Who may reset the demo?
+A: Only you
+
+[2026-12-23 21:58] Q: What should the timeline show of other visitors' questions?
+A: Only your own
+
+[2026-12-23 21:58] Q: How should incoming traffic be authenticated?
+A: Keep as it is
+
+[2026-12-23 21:58] Q: Should a Workflow create incidents?
+A: Keep direct saving
+
+[2026-12-23 21:58] Q: How should the audit log be built?
+A: Inside the backend
+
+[2026-12-23 21:58] Q: How should the quality test run?
+A: All in one go
+
+[2026-12-23 21:58] Q: May a visitor continue someone else's chat?
+A: Yes, anyone can continue
+
+[2026-12-23 21:58] Q: Who may archive a chat?
+A: Whoever started it
+
+[2026-12-23 21:58] Q: How should the Neo4j login be stored?
+A: I'll store it

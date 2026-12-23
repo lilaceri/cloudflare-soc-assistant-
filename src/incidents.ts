@@ -1,4 +1,5 @@
 /** Saves alerts as incidents in the database. */
+import { auditEntry, lastEntry } from "./audit.ts";
 import { type Alert, SEVERITIES, type Severity, severityOf } from "./detect.ts";
 import type { StoredEvent } from "./ingest.ts";
 import type { Model } from "./score.ts";
@@ -55,17 +56,26 @@ export async function saveAlerts(
     const highest = theirs.reduce((a, b) => (b.score > a.score ? b : a));
     const open = await db
       .prepare(
-        `SELECT id, attack_type, score, severity, (SELECT coalesce(sum(length(content)), 0) FROM evidence WHERE incident_id = i.id) AS used
+        `SELECT id, attack_type, score, severity, status, (SELECT coalesce(sum(length(content)), 0) FROM evidence WHERE incident_id = i.id) AS used
          FROM incidents i WHERE client_ip = ? AND run = ? AND status <> 'closed'`,
       )
       .bind(client, run)
-      .first<{ id: string; attack_type: Alert["group"]; score: number; severity: Severity; used: number }>();
+      .first<{ id: string; attack_type: Alert["group"]; score: number; severity: Severity; status: string; used: number }>();
     if (open && highest.score <= open.score) continue;
     const id = open?.id ?? (await incidentId(run, theirs[0]));
+    const last = await lastEntry(db, id);
+    if (!open && last) continue; // this round was saved before, and the incident has since been closed
     const reasons = JSON.stringify(highest.reasons);
+    /** Prepares this detection's entry in the audit log. */
+    const log = (event: string, severity: Severity) => {
+      const detail = { score: highest.score, severity, model_version: model.version };
+      return auditEntry(db, { subject: id, event, actor: "Detector", detail }, last, now);
+    };
     if (open) {
       const severity = severityOf(open.attack_type, highest.score);
       const raised = SEVERITIES.indexOf(severity) > SEVERITIES.indexOf(open.severity) ? severity : open.severity;
+      const shown = open.status === "new" ? raised : open.severity; // a person's choice stays
+      writes.push(await log("score_raised", shown));
       writes.push(
         db
           .prepare(
@@ -76,6 +86,7 @@ export async function saveAlerts(
       );
     } else {
       const { group } = theirs[0]; // the first alert names the attack best
+      writes.push(await log("detected", severityOf(group, highest.score)));
       writes.push(
         db
           .prepare(

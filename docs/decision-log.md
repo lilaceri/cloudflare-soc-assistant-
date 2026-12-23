@@ -35,3 +35,11 @@
 | 2026-12-23 | Have Llama assess flagged traffic and recommend a named attack type, in place of named rules | Accepted by the owner | Known gap: prompt injection is not flagged by the model, so Llama never sees it |
 | 2026-12-23 | Drop per-client summaries and score the whole 60 s window | Accepted by the owner | The live detector already works this way, at 5 to 8 ms of CPU a round |
 | 2026-12-23 | Keep the demo public with no sign-in, so that anyone who finds the repository can play the analyst | Accepted by the owner | Known cost: visitors share one stream and one free daily LLM allowance, and any of them can use it up |
+| 2026-12-23 | Pass traffic from the simulator to the window inside the backend, with no ingest token | Accepted by the owner | No outside source can send traffic, so there is nothing to authenticate |
+| 2026-12-23 | Save incidents directly, without a Cloudflare Workflow | Accepted by the owner | Incidents already appear in seconds, and a failed save is retried with the next round |
+| 2026-12-23 | Let every visitor see and continue every chat; only the browser that started a chat may archive it. Replaces owner-only chats | Accepted by the owner | The demo has no sign-in. The page must say that chats are public |
+| 2026-12-23 | Name each visitor automatically, such as "Analyst 4F2A", from a random ID kept in their browser | Accepted by the owner | No personal details are stored. Names are not proof of identity |
+| 2026-12-23 | Build the audit log inside the backend | Accepted by the owner | An internal function that only adds entries, with no address for visitors |
+| 2026-12-23 | In an incident's timeline, show visitors only their own questions | Accepted by the owner | The owner's choice |
+| 2026-12-23 | Only the owner can reset the demo, with a secret password | Accepted by the owner | Visitors cannot wipe each other's work |
+| 2026-12-23 | Run the 30 quality questions in one go | Accepted by the owner | Leaves about 7,000 neurons for visitors that day |

@@ -26,6 +26,7 @@ const message = (role: ChatMessage["role"], content: string, lists: IncidentPage
   content,
   lists,
   tools: [],
+  chats: [],
   created_at: 0,
 });
 /** Returns a streamed reply, cut in the middle of an event. */
@@ -48,6 +49,7 @@ let panel: ChatPanel;
 let saved: ChatHistory;
 let reply: () => Promise<Response>;
 const opened = vi.fn();
+const changed = vi.fn();
 const sent = vi.fn();
 
 beforeEach(() => {
@@ -56,8 +58,8 @@ beforeEach(() => {
   saved = { messages: [], answering: false };
   reply = async () => streamed({ response: "Hel" }, { response: "lo" }, { neurons: 7 });
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
-    if (!init?.method) return Response.json(saved);
-    sent(url, JSON.parse(String(init.body)));
+    if (init?.method !== "POST") return Response.json(saved);
+    sent(url, JSON.parse(String(init.body)), new Headers(init.headers).get("x-visitor"));
     return reply();
   });
 });
@@ -69,7 +71,7 @@ afterEach(() => {
 const shown = () => [...root.querySelectorAll(".message")].map((m) => m.textContent);
 /** Opens the panel and sends a question. */
 async function ask(question: string, incident?: string) {
-  panel = openChat(root, opened, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
   await vi.waitFor(() => expect(root.querySelector("textarea")?.disabled).toBe(false));
   panel.setIncident(incident);
   (root.querySelector("textarea") as HTMLTextAreaElement).value = question;
@@ -79,7 +81,9 @@ async function ask(question: string, incident?: string) {
 test("a question is sent with the time zone and open incident, and the answer appears", async () => {
   await ask("Why?", "INC-7");
   await vi.waitFor(() => expect(shown().slice(-2)).toEqual(["Why?", "Hello"]));
-  const [url, body] = sent.mock.calls[0];
+  const [url, body, visitor] = sent.mock.calls[0];
+  expect(visitor).toBe(localStorage.getItem("visitor"));
+  expect(visitor?.length).toBeGreaterThan(30);
   expect(url).toMatch(/^\/api\/chats\/[\w-]{1,64}\/messages$/);
   expect(body).toEqual({ question: "Why?", incident: "INC-7", time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
 });
@@ -111,7 +115,7 @@ test("text is never read as HTML", async () => {
 
 test("a saved chat is shown again, and an answer that is still being written is fetched when ready", async () => {
   saved = { messages: [message("user", "Hi")], answering: true };
-  panel = openChat(root, opened, 5);
+  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
   await vi.waitFor(() => expect(shown()).toContain("Hi"));
   expect(root.querySelector("textarea")?.disabled).toBe(true);
   saved = { messages: [message("user", "Hi"), message("assistant", "Hello", [list])], answering: false };
@@ -153,4 +157,39 @@ test("the chat stays the same after a reload, until a new one is started", async
   const [one, two, three] = sent.mock.calls.map(([url]) => url);
   expect(one).toBe(two);
   expect(three).not.toBe(one);
+});
+
+test("visitors are told that chats are public", () => {
+  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  expect(root.textContent).toContain("Everyone can read and continue every chat");
+});
+
+test("each question shows who asked it", async () => {
+  saved.messages = [{ ...message("user", "Hi"), author: "Analyst 4F2A" }];
+  panel = openChat(root, { onIncident: opened, onChange: changed }, 5);
+  await vi.waitFor(() => expect(root.querySelector(".user-message .author")?.textContent).toBe("Analyst 4F2A"));
+});
+
+test("another chat can be opened, and an unfinished answer does not appear in it", async () => {
+  let finish: (response: Response) => void = () => undefined;
+  reply = () => new Promise((resolve) => (finish = resolve));
+  await ask("Slow?");
+  await vi.waitFor(() => expect(sent).toHaveBeenCalled());
+  saved.messages = [message("user", "Other chat")];
+  panel.open("chat-2");
+  await vi.waitFor(() => expect(shown()).toContain("Other chat"));
+  finish(streamed({ response: "Late answer" }));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(root.textContent).not.toContain("Late answer");
+  expect(localStorage.getItem("chat")).toBe("chat-2");
+});
+
+test("chats found by the assistant can be opened, and the list hears about new messages", async () => {
+  const found = { id: "chat-9", title: "Old scan", owner: "Analyst 0001", updated_at: 0, mine: false };
+  reply = async () => streamed({ chats: [found] }, { response: "We saw it before." });
+  await ask("Seen before?");
+  await vi.waitFor(() => expect(root.textContent).toContain("We saw it before."));
+  await vi.waitFor(() => expect(changed).toHaveBeenCalled());
+  ([...root.querySelectorAll(".message button")].find((b) => b.textContent === "Old scan") as HTMLButtonElement).click();
+  await vi.waitFor(() => expect(localStorage.getItem("chat")).toBe("chat-9"));
 });

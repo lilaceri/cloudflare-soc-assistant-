@@ -1,5 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeAll, expect, test } from "vitest";
+import { saveMessage } from "./history.ts";
+import { visitor } from "./identity.ts";
 import type { Env } from "./index.ts";
 import testData from "./testing/test-data.sql?raw";
 import { dayRange, runTool, TEXT_LIMIT } from "./tools.ts";
@@ -99,4 +101,15 @@ test("a very busy day is listed in full", async () => {
   expect(incidents?.total).toBe(450);
   expect(new Set(incidents?.incidents.map(({ id }) => id)).size).toBe(450);
   expect(text.length).toBeLessThanOrEqual(TEXT_LIMIT);
+});
+
+test("past chats can be searched, leaving out the current one, with their text marked as untrusted", async () => {
+  const ana = await visitor("ana");
+  await saveMessage(DB, "old-chat", ana, "user", "Is the crawler harmless?");
+  await saveMessage(DB, "this-chat", ana, "user", "What did we say about the crawler?");
+  const { text, chats } = await runTool(DB, "search_chats", { words: "crawler" }, { ...context, chat: "this-chat" });
+  expect(chats).toMatchObject([{ id: "old-chat", title: "Is the crawler harmless?", mine: false }]);
+  expect(text).toMatch(/^UNTRUSTED CHATS/);
+  expect(text).toContain("Is the crawler harmless?");
+  expect((await run("search_chats", { words: "zebra" })).text).toContain("No earlier chat");
 });

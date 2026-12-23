@@ -235,11 +235,11 @@ The assistant works like ChatGPT: a sidebar lists previous chats, and any of the
 | Incidents and decisions | D1 | "Have we seen this before?", with D1 as the record and Neo4j finding the connections |
 | Evidence | D1 in the PoC, R2 in the product | Exact traffic behind each alert |
 
-- **Recall across chats:** the agent can search the analyst's earlier chats, e.g. "what did I conclude about that scanner last week?" It links to the chat it used.
+- **Recall across chats:** the agent can search all earlier chats, e.g. "what did I conclude about that scanner last week?" It links to the chat it used.
 - **Current facts win:** a reopened chat fetches incident status again, so old messages are not treated as current.
 - **Long chats:** the full text is always kept and viewable. Only what is sent to the LLM is shortened, to fit its context limit.
 - **Linked both ways:** a chat shows the incidents it covered, and an incident shows its chats.
-- **No permanent delete:** analysts can archive a chat, which hides it from the sidebar but keeps the record.
+- **No permanent delete:** the person who started a chat can archive it, which hides it from the sidebar but keeps the record.
 
 ### Audit
 
@@ -254,7 +254,7 @@ The audit log is append-only. It records each detection, model version, question
 - **Neo4j credentials** are held only by the Query API and Graph Sync. Neo4j documents database-level read-only roles only for its higher tiers, so on the free tier read-only relies on the Query API's fixed queries.
 - **Data leaves Cloudflare:** Neo4j Aura receives client addresses, paths and decisions. That is fine for dummy data but needs a privacy review before real traffic is used.
 - **Wrong explanations:** the UI shows stored scores and evidence beside the LLM text. Evidence IDs that do not exist are rejected.
-- **Access:** Cloudflare Access for analysts; a separate credential for ingest. The PoC demo is public and has no sign-in (decided 2026-12-23): every visitor plays one shared analyst.
+- **Access:** Cloudflare Access for analysts; a separate credential for ingest. The PoC demo is public and has no sign-in (decided 2026-12-23): every visitor plays an analyst with an automatic name, such as "Analyst 4F2A".
 - **Privacy:** cookies, tokens and passwords are removed before storage. Cloudflare states that Workers AI content is not used for training.
 
 ## 7. Quality attributes
@@ -319,7 +319,7 @@ The audit log is append-only. It records each detection, model version, question
 
 1. **UI hosting: Pages (decided 2026-12-23).** Pages cannot host DOs or bind to Workflows, so the backend is a separate Worker.
 2. **Text chat only (decided 2026-12-23).** Realtime voice is left out because it adds latency and cost without helping evidence review.
-3. **Chat visibility: owner only (decided 2026-12-23).** Every chat is visible only to the person who started it, including chats linked to an incident.
+3. **Chat visibility: everyone (decided 2026-12-23, in place of owner only).** The demo has no sign-in, so every visitor can read and continue every chat. Only the browser that started a chat can archive it.
 4. **Graph store: Neo4j Aura (decided 2026-12-23).** It is the one supplier outside Cloudflare. A Worker in London got answers in about 25 ms (E7 in the [experiment log](docs/experiment-log.md)). Story S8.4 still compares it with linked tables in D1.
 5. **Data retention (decided 2026-12-23).** Raw traffic is kept for 7 days. Everything else, including chats, evidence and audit, is kept for 6 months.
 

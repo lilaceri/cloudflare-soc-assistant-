@@ -30,7 +30,9 @@ This backlog delivers the free PoC described in the [high-level design (HLD)](HL
 
 1. **Detect:** S3.3 ingest, S3.2 simulator, S4.1 rolling window, S4.4 live scoring, S5.1 incidents, S5.2 queue
 2. **Ask:** S6.1 chat, S6.2 read-only tools, S6.3 today's incidents, S6.4 explanations
-3. **Later:** everything else, including sign-in (S2.2) and the audit log (S2.4)
+3. **Later:** everything else
+
+Closed without building, by the owner's choice on 2026-12-23: sign-in (S2.2), the comparison of Neo4j with D1 (S8.4), failure tests (S10.3) and the rehearsal (S10.4).
 
 ## E1. Prove the free platform
 
@@ -114,7 +116,7 @@ As a presenter, I want to play the data as a live stream, so that detection happ
 As a developer, I want simulated traffic to enter as real traffic would, so that real sources can be added later.
 *Done when:* valid batches are accepted, invalid ones refused, and secrets removed before storage.
 - [ ] Define the event format
-- [ ] Validate and authenticate batches
+- [ ] Validate batches, and accept them only from the simulator inside the backend
 - [ ] Remove cookies, tokens and passwords
 
 ## E4. Detection
@@ -155,7 +157,7 @@ As an analyst, I want each alert to state its main causes, so that I can underst
 **S5.1 Create incidents automatically (M)**
 As an analyst, I want related alerts grouped, so that I am not flooded.
 *Done when:* repeat alerts for one client join one open incident, and retries never create duplicates.
-- [ ] Build the Incident Workflow
+- [ ] Save incidents directly, and retry a failed save with the next scoring round
 - [ ] Group alerts by client and give incidents fixed IDs
 - [ ] Save evidence, up to about 200 KB per incident
 

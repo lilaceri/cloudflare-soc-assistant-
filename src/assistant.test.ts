@@ -77,3 +77,15 @@ test("arguments that are not valid JSON do not stop the answer", async () => {
   const { ai } = fakeAi([{ name: "get_metrics", args: "{broken" as unknown as object }], ["Fine."]);
   expect(textOf(await ask(ai))).toBe("Fine.");
 });
+
+test("a long chat is also shortened by its length, but the question is always sent", async () => {
+  const turns = Array.from(
+    { length: 7 },
+    (_, i): Turn => ({ role: i % 2 ? "assistant" : "user", content: `${i}`.repeat(1_900) }),
+  );
+  const { ai, inputs } = fakeAi(["Hi"]);
+  await ask(ai, turns);
+  const sent = inputs[0].messages.slice(1).map((m: { content: string }) => m.content);
+  expect(sent.join("").length).toBeLessThanOrEqual(8_000);
+  expect(sent.at(-1)).toBe(turns[6].content);
+});

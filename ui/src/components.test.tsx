@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import type { Incident, StreamStatus } from "./api";
+import { ChatList } from "./ChatList";
 import { IncidentDetail } from "./IncidentDetail";
 import { IncidentList } from "./IncidentList";
 import { StreamControls } from "./StreamControls";
@@ -44,7 +45,7 @@ test("the list says when it is empty or cut off", () => {
 });
 
 test("an incident shows its score, threshold, reasons and metrics, with a warning about the data", () => {
-  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={[]} />);
+  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={[]} chats={[]} onChat={() => undefined} />);
   for (const text of ["7.12", "-0.19", "failed logins", "1.1.0+abc", "0.86", "synthetic"]) expect(html).toContain(text);
 });
 
@@ -52,7 +53,9 @@ test("hostile traffic is shown as text and cannot run", () => {
   const evidence = [
     { id: "e", created_at: 0, requests: [{ method: "GET", path: "/", query: "q=<img src=x onerror=alert(1)>", status: 200 }] },
   ];
-  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} />);
+  const html = renderToStaticMarkup(
+    <IncidentDetail incident={incident} evidence={evidence} chats={[]} onChat={() => undefined} />,
+  );
   expect(html).toContain("q=&lt;img src=x");
   expect(html).not.toContain("<img");
 });
@@ -76,7 +79,9 @@ test("the details show the explanation, with links to its evidence and the sugge
     cited: ["INC-1-5000"],
     written_by: "llm" as const,
   };
-  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} explanation={explanation} />);
+  const html = renderToStaticMarkup(
+    <IncidentDetail incident={incident} evidence={evidence} chats={[]} onChat={() => undefined} explanation={explanation} />,
+  );
   expect(html).toContain("Nine &lt;b&gt;logins&lt;/b&gt; failed.");
   expect(html).toContain('href="#INC-1-5000"');
   expect(html).toContain('id="INC-1-5000"');
@@ -86,9 +91,32 @@ test("the details show the explanation, with links to its evidence and the sugge
     <IncidentDetail
       incident={incident}
       evidence={evidence}
+      chats={[]}
+      onChat={() => undefined}
       explanation={{ ...explanation, suggested_type: null, written_by: "template" }}
     />,
   );
   expect(template).not.toContain("Written by Llama");
-  expect(renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} />)).toContain("Writing the explanation");
+  expect(
+    renderToStaticMarkup(<IncidentDetail incident={incident} evidence={evidence} chats={[]} onChat={() => undefined} />),
+  ).toContain("Writing the explanation");
+});
+
+test("the chat list shows titles, dates and starters, and offers archiving only for your own chats", () => {
+  const chats = [
+    { id: "a", title: "What <i>happened</i>?", owner: "Analyst 4F2A", updated_at: 0, mine: true },
+    { id: "b", title: "Is this a scan?", owner: "Analyst 0001", updated_at: 0, mine: false, excerpt: "...an authorised scan..." },
+  ];
+  const html = renderToStaticMarkup(
+    <ChatList chats={chats} search="" onSearch={() => undefined} onOpen={() => undefined} onArchive={() => undefined} />,
+  );
+  for (const text of ["What &lt;i&gt;happened&lt;/i&gt;?", "Analyst 0001", "authorised scan", "1970"])
+    expect(html).toContain(text);
+  expect(html.match(/Archive/g)).toHaveLength(1);
+});
+
+test("an incident lists the chats about it", () => {
+  const chats = [{ id: "a", title: "Why was this flagged?", owner: "Analyst 4F2A", updated_at: 0, mine: true }];
+  const html = renderToStaticMarkup(<IncidentDetail incident={incident} evidence={[]} chats={chats} onChat={() => undefined} />);
+  expect(html).toContain("Why was this flagged?");
 });

@@ -2,6 +2,12 @@
 
 ## 2026-12-23
 
+- Chats are now shared: every visitor can list, search, read and continue them, and only the browser that started a chat can archive it. Chats from before this change are no longer reachable, because they were private (S7.1, S7.2, S7.3).
+- Reopened chats show each incident's current status, and incidents list the chats about them (S7.1, S7.3).
+- The assistant can search earlier chats (S7.2).
+- Added a tamper-evident audit log of detections, questions, answers and evidence views (S2.4, S5.3).
+- Visitors get an automatic name for their browser, such as "Analyst 4F2A" (S9.1).
+- Settled that the simulator stays the only traffic source, and that incidents are saved directly without a Workflow (S3.3, S5.1).
 - Made the demo public by design: the readme links to it, and it needs no sign-in.
 - Added a readme with setup steps, results and known limits.
 - Llama now assesses an incident's traffic and recommends one named attack type, in explanations and in chat. This replaces the planned named rules (S4.4).

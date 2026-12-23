@@ -1,16 +1,23 @@
-/** The Chat Durable Object: one saved conversation of one person. */
+/** The Chat Durable Object: one saved conversation, which every visitor can read and continue. */
 
 import { DurableObject } from "cloudflare:workers";
 import { answer, type TextModel } from "./assistant.ts";
+import { addToLog } from "./audit.ts";
+import { saveMessage } from "./history.ts";
+import type { Person } from "./identity.ts";
 import type { Env } from "./index.ts";
-import type { ChatHistory, ChatMessage, IncidentPage, ToolUse } from "./shared.ts";
+import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage, ToolUse } from "./shared.ts";
 
-/** What the page sends along with a question. */
+/** What comes along with a question. */
 export interface Situation {
   /** The analyst's time zone, such as `Europe/London`. */
   timeZone: string;
   /** The incident that the analyst has open. */
   openIncident?: string;
+  /** The chat's own ID. */
+  chat: string;
+  /** Who asks. */
+  person: Person;
 }
 
 /** The longest question, in characters. */
@@ -36,8 +43,8 @@ export class Chat extends DurableObject<Env> {
       "SELECT role, content, detail, created_at FROM messages ORDER BY id",
     );
     const messages = rows.toArray().map(({ detail, ...message }) => {
-      const { lists = [], tools = [] } = JSON.parse(detail);
-      return { ...message, lists, tools };
+      const { lists = [], tools = [], chats = [], author } = JSON.parse(detail);
+      return { ...message, lists, tools, chats, author };
     });
     return { messages, answering: this.answering };
   }
@@ -45,29 +52,37 @@ export class Chat extends DurableObject<Env> {
   /** Saves a question and streams the answer as server-sent events. The answer is saved even if nobody reads the stream. */
   async ask(question: string, situation: Situation): Promise<ReadableStream<Uint8Array>> {
     check(question, situation);
+    const { openIncident } = situation;
     if (this.answering) throw new Error("the assistant is still answering the last question");
     this.answering = true;
-    this.save("user", question, {});
+    try {
+      await this.record("user", question, situation, openIncident ? [openIncident] : [], {});
+    } catch (error) {
+      this.answering = false;
+      throw error;
+    }
     const { readable, writable } = new IdentityTransformStream();
     this.ctx.waitUntil(this.reply(situation, writable.getWriter()));
     return readable;
   }
 
   /** Writes the answer to the stream, then saves it. */
-  private async reply({ timeZone, openIncident }: Situation, writer: WritableStreamDefaultWriter<Uint8Array>): Promise<void> {
+  private async reply(situation: Situation, writer: WritableStreamDefaultWriter<Uint8Array>): Promise<void> {
+    const { timeZone, openIncident, chat } = situation;
     const encoder = new TextEncoder();
     /** Sends one event. It does not wait for the reader, who may have gone. */
     const send = (data: string) => void writer.write(encoder.encode(`data: ${data}\n\n`)).catch(() => undefined);
     let content = "";
-    const detail = { tools: [] as ToolUse[], lists: [] as IncidentPage[], neurons: 0 };
+    const detail = { tools: [] as ToolUse[], lists: [] as IncidentPage[], chats: [] as ChatSummary[], neurons: 0 };
     try {
       const { messages } = await this.history();
-      const context = { now: new Date(), timeZone };
+      const context = { now: new Date(), timeZone, chat };
       for await (const piece of answer(this.ai, this.env.DB, messages, context, openIncident)) {
         send(JSON.stringify(piece));
         if ("response" in piece) content += piece.response;
         else if ("tool" in piece) detail.tools.push(piece);
         else if ("incidents" in piece) detail.lists.push(piece.incidents);
+        else if ("chats" in piece) detail.chats.push(...piece.chats);
         else detail.neurons = piece.neurons;
       }
     } catch (error) {
@@ -78,21 +93,42 @@ export class Chat extends DurableObject<Env> {
         : "The assistant could not answer. Please ask again.";
       send(JSON.stringify({ error: reason }));
     }
-    if (content || detail.lists.length) this.save("assistant", content, detail);
+    if (content || detail.lists.length || detail.chats.length) {
+      const looked = detail.tools.flatMap(({ input }) => input.match(/INC-\w+/g) ?? []);
+      await this.record("assistant", content, situation, looked, detail).catch((error) =>
+        console.error("answer not saved:", error),
+      );
+    }
     this.answering = false;
     send("[DONE]");
     await writer.close().catch(() => undefined);
   }
 
-  /** Adds a message to the chat. */
-  private save(role: ChatMessage["role"], content: string, detail: object): void {
+  /** Saves a message here, in the shared list and in the audit log. */
+  private async record(
+    role: ChatMessage["role"],
+    content: string,
+    { chat, person, openIncident }: Situation,
+    incidents: string[],
+    detail: { tools?: ToolUse[] },
+  ): Promise<void> {
+    const { DB } = this.env;
+    await saveMessage(DB, chat, person, role, content, incidents);
+    const asked = role === "user";
     this.sql.exec(
       "INSERT INTO messages (role, content, detail, created_at) VALUES (?, ?, ?, ?)",
       role,
       content,
-      JSON.stringify(detail),
+      JSON.stringify(asked ? { author: person.name } : detail),
       Date.now(),
     );
+    const known = openIncident && (await DB.prepare("SELECT id FROM incidents WHERE id = ?").bind(openIncident).first());
+    await addToLog(DB, {
+      subject: known ? openIncident : chat,
+      event: asked ? "question" : "answer",
+      actor: asked ? person.name : "Llama",
+      detail: { chat, text: content, tools: detail.tools ?? [], asked_by: person.key },
+    });
   }
 }
 

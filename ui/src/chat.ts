@@ -1,13 +1,24 @@
 /** The chat panel. Plain JavaScript in the style of Cloudflare's llm-chat-app-template. */
-import type { ChatHistory, ChatMessage, IncidentPage } from "../../src/shared";
+import type { ChatHistory, ChatMessage, ChatSummary, IncidentPage } from "../../src/shared";
+import { visitorHeader } from "./api";
 import { words } from "./format";
 
 /** What the page can do with a chat panel. */
 export interface ChatPanel {
   /** Tells the assistant which incident the analyst has open. */
   setIncident(id?: string): void;
+  /** Shows another chat. */
+  open(id: string): void;
   /** Removes the panel. */
   close(): void;
+}
+
+/** What the panel tells the page. */
+export interface ChatEvents {
+  /** The analyst chose an incident in an answer. */
+  onIncident(id: string): void;
+  /** Another chat is shown, or the current one has new messages. */
+  onChange(chat: string): void;
 }
 
 /** The server refused a question. Any other error means that the connection dropped. */
@@ -17,10 +28,12 @@ class Refused extends Error {}
 interface Piece {
   response?: string;
   incidents?: IncidentPage;
+  chats?: ChatSummary[];
   error?: string;
 }
 
 const CHAT_KEY = "chat";
+const NOTICE = "Everyone can read and continue every chat. Please do not type anything private.";
 const GREETING = 'Ask about the incidents, for example "What incidents have happened today?"';
 
 /** Creates an element. Text is always set as text, never as HTML, because it may come from an attacker. */
@@ -68,7 +81,7 @@ async function* readPieces(stream: ReadableStream<Uint8Array>): AsyncGenerator<P
 }
 
 /** Builds the chat panel inside an element and loads the analyst's current chat. */
-export function openChat(root: HTMLElement, onIncident: (id: string) => void, retryMs = 2_000): ChatPanel {
+export function openChat(root: HTMLElement, { onIncident, onChange }: ChatEvents, retryMs = 2_000): ChatPanel {
   const messages = make("div", "chat-messages");
   const typing = make("div", "typing-indicator", "The assistant is thinking...");
   const form = make("form", "message-input");
@@ -76,7 +89,7 @@ export function openChat(root: HTMLElement, onIncident: (id: string) => void, re
   const send = make("button", "send-button", "Send");
   const fresh = make("button", "new-chat", "New chat");
   let incident: string | undefined;
-  let closed = false;
+  let view = 0; // goes up when another chat is shown, so that late answers to the old one are ignored
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   input.placeholder = "Type your question here...";
@@ -86,23 +99,28 @@ export function openChat(root: HTMLElement, onIncident: (id: string) => void, re
   messages.setAttribute("aria-live", "polite");
   fresh.type = "button";
   form.append(input, send);
-  root.replaceChildren(fresh, messages, typing, form);
+  const top = make("div", "chat-top");
+  top.append(make("small", "", NOTICE), fresh);
+  root.replaceChildren(top, messages, typing, form);
 
-  /** Returns the address of the current chat, which this browser remembers. */
-  const address = () => {
+  /** Returns the current chat's ID, which this browser remembers. */
+  const current = () => {
     const id = localStorage.getItem(CHAT_KEY) ?? crypto.randomUUID();
     localStorage.setItem(CHAT_KEY, id);
-    return `/api/chats/${id}/messages`;
+    return id;
   };
+  /** Returns the address of the current chat. */
+  const address = () => `/api/chats/${current()}/messages`;
   /** Allows or prevents questions. */
   const setBusy = (busy: boolean) => {
-    input.disabled = send.disabled = fresh.disabled = busy;
+    input.disabled = send.disabled = busy;
     typing.classList.toggle("visible", busy);
   };
   /** Adds a message, and returns ways to add to it. */
-  const add = (role: ChatMessage["role"], content = "") => {
+  const add = (role: ChatMessage["role"], content = "", author = "") => {
     const box = make("div", `message ${role}-message`);
     const text = make("p", "", content);
+    if (author) box.append(make("small", "author", author));
     box.append(text);
     messages.append(box);
     const scroll = () => {
@@ -118,56 +136,82 @@ export function openChat(root: HTMLElement, onIncident: (id: string) => void, re
         text.before(incidentList(page, onIncident));
         scroll();
       },
+      addChats(chats: ChatSummary[]) {
+        const list = make("ul");
+        for (const { id, title, owner } of chats) {
+          const line = make("li");
+          const button = make("button", "link", title);
+          button.type = "button";
+          button.onclick = () => open(id);
+          line.append(button, ` ${owner}`);
+          list.append(line);
+        }
+        text.before(list);
+        scroll();
+      },
     };
+  };
+  /** Shows another chat. */
+  const open = (id: string) => {
+    localStorage.setItem(CHAT_KEY, id);
+    view++;
+    clearTimeout(timer);
+    load();
   };
 
   /** Shows the saved chat, and checks again while an answer is being written or the server is out of reach. */
   async function load(): Promise<void> {
+    const mine = view;
     setBusy(true);
     let answering = true;
     try {
-      const response = await fetch(address());
+      const response = await fetch(address(), { headers: visitorHeader() });
       if (!response.ok) throw new Error("could not load the chat");
       const history = (await response.json()) as ChatHistory;
-      if (closed) return;
+      if (view !== mine) return;
       messages.replaceChildren();
       add("assistant", GREETING);
-      for (const { role, content, lists } of history.messages) {
-        const message = add(role, content);
+      for (const { role, content, lists, chats, author } of history.messages) {
+        const message = add(role, content, author);
         for (const page of lists) message.addList(page);
+        if (chats.length) message.addChats(chats);
       }
       answering = history.answering;
     } catch {
       // Tried again below
     }
-    if (closed) return;
+    if (view !== mine) return;
     if (answering) timer = setTimeout(load, retryMs);
     else setBusy(false);
+    onChange(current());
   }
 
   /** Sends a question and shows the answer as it is written. */
   async function ask(question: string): Promise<void> {
+    const mine = view;
     setBusy(true);
     add("user", question);
     try {
       const body = { question, incident, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
-      const response = await fetch(address(), { method: "POST", body: JSON.stringify(body) });
+      const response = await fetch(address(), { method: "POST", headers: visitorHeader(), body: JSON.stringify(body) });
       if (!response.ok || !response.body) throw new Refused(((await response.json()) as { error: string }).error);
       let message: ReturnType<typeof add> | undefined;
       for await (const piece of readPieces(response.body)) {
-        if (closed) return;
-        if (!piece.response && !piece.incidents && !piece.error) continue;
+        if (view !== mine) return;
+        if (!piece.response && !piece.incidents && !piece.chats && !piece.error) continue;
         message ??= add("assistant");
         if (piece.incidents) message.addList(piece.incidents);
+        else if (piece.chats) message.addChats(piece.chats);
         else message.addText(piece.response ?? piece.error ?? "");
       }
     } catch (error) {
-      if (closed) return;
+      if (view !== mine) return;
       if (!(error instanceof Refused)) return load(); // the backend finishes and saves the answer
       add("assistant", error.message);
     }
     setBusy(false);
     input.focus();
+    onChange(current());
   }
 
   form.onsubmit = (event) => {
@@ -183,8 +227,7 @@ export function openChat(root: HTMLElement, onIncident: (id: string) => void, re
     form.requestSubmit();
   };
   fresh.onclick = () => {
-    localStorage.removeItem(CHAT_KEY);
-    load();
+    open(crypto.randomUUID());
   };
   load();
 
@@ -192,8 +235,9 @@ export function openChat(root: HTMLElement, onIncident: (id: string) => void, re
     setIncident(id) {
       incident = id;
     },
+    open,
     close() {
-      closed = true;
+      view++;
       clearTimeout(timer);
       root.replaceChildren();
     },

@@ -6,20 +6,18 @@ It runs on Cloudflare's free plans, and all traffic is made up.
 
 ![Live incidents on the left and the chat on the right](docs/screenshot.png)
 
-**One rule shapes the design: the model detects, the LLM explains, the analyst decides.** The large language model (LLM) never scores traffic, sets severity or changes an incident.
-
 ## Try it
 
 **[Open the demo](https://soc-assistant.pages.dev)** and play the analyst. There is nothing to install and no sign-in.
 
-1. Press **Start** to play the simulated traffic.
+1. Press **Start traffic** to play the simulated traffic.
 2. Choose an attack such as "xss" and press **Inject**.
 3. Open the incident when it appears, and read why it was flagged.
 4. Ask the chat "What incidents have happened today?"
 
 The demo is shared:
 - Everyone sees the same traffic and incidents, and anyone can start or stop the stream.
-- Your chat is saved, so please do not type anything private.
+- Everyone can read and continue every chat, so please do not type anything private. Your browser gets a random name, such as "Analyst 4F2A".
 - All visitors share one free daily LLM allowance. If the chat says that it is used up, detection and incidents still work, and it resets at 00:00 UTC.
 
 ## What it does
@@ -31,6 +29,7 @@ The demo is shared:
   - "What incidents have happened today?"
   - "Show me only the high severity ones"
   - "Why was this flagged?" (about the incident that is open)
+- **Keeps every chat.** Chats are listed beside the incidents. Anyone can search, read and continue them, and the assistant can look up what was said before.
 - **Lets you stage an attack.** You can start, speed up and stop the simulated traffic, and inject any of 26 scenarios.
 
 ## How it works
@@ -50,7 +49,7 @@ flowchart LR
 2. **Rolling window:** checks each batch, removes secrets such as passwords, stores it, and scores every client's last 60 seconds.
 3. **Incidents:** clients that score above the threshold are saved with their reasons, attack group, severity and evidence. A client's later alerts join its open incident.
 4. **Explanation:** written when an incident is first opened, then saved. It may only cite evidence that exists. If the LLM fails, a template built from the stored reasons is shown.
-5. **Chat:** Llama looks facts up with four read-only tools: list incidents, get incident, get traffic and get metrics. Incident lists on screen come straight from the database, not from the LLM's text.
+5. **Chat:** Llama looks facts up with five read-only tools: list incidents, get incident, get traffic, search chats and get metrics. Incident lists on screen come straight from the database, not from the LLM's text.
 
 | Part | Technology |
 |---|---|
@@ -123,7 +122,7 @@ npm run deploy                            # check, test, build, update the datab
 
 If the project name `soc-assistant` is taken, your site gets a slightly different address.
 
-**Anyone who has the address can use the site.** The demo has no sign-in (`SIGN_IN` is `off` in `wrangler.jsonc`), so every visitor is the same shared analyst and can use up your daily allowance. Put Cloudflare Access in front of it to limit who gets in.
+**Anyone who has the address can use the site.** The demo has no sign-in (`SIGN_IN` is `off` in `wrangler.jsonc`), so anyone can use up your daily allowance. Put Cloudflare Access in front of it to limit who gets in.
 
 ## Tests
 
@@ -155,6 +154,7 @@ The full dataset, the trained model and other generated files are not in Git. Th
 - **The assistant can only read.** Its view of the database refuses anything except a single `SELECT`.
 - **Traffic is treated as hostile.** Attackers control URLs and form text, so the LLM is told to treat them as data. The page shows them only as plain text, never as HTML.
 - **Secrets are removed** before traffic is stored.
+- **History is tamper-evident.** Detections, questions, answers and evidence views go into a log whose entries are linked by hashes. A check finds altered or missing entries, except the newest ones. Someone with full database access could still rewrite the whole log.
 - **Training labels stay offline.** They never reach the live detector or the LLM.
 - **Nothing points at real systems.** The dataset uses reserved addresses and `.example` hosts.
 
@@ -163,11 +163,10 @@ The full dataset, the trained model and other generated files are not in Git. Th
 - **Slow or spread-out attacks are missed.** The window covers 60 seconds and one client at a time. Prompt injection, serialised objects and stock hoarding are not detected either. With one recording of each scenario, 19 of the 26 were flagged.
 - **The LLM can be wrong.** Its suggested attack type can change between runs of the same incident.
 - **Incidents are view-only.** Analysts cannot yet assign, close or judge them in the app.
-- **There is no list of past chats.** The page reopens the latest chat in the same browser.
 - **Old incidents and chats are not deleted automatically yet.** The design calls for 7 days for raw traffic and 6 months for the rest.
 - **The simulator stops after 2 hours** of traffic.
 
-Planned work, including the audit log, analyst actions, chat history and a graph of related incidents, is tracked in the [issues](https://github.com/lilaceri/cloudflare-soc-assistant-/issues).
+Planned work, including analyst actions, an incident timeline and a graph of related incidents, is tracked in the [issues](https://github.com/lilaceri/cloudflare-soc-assistant-/issues).
 
 ## Further reading
 

@@ -1,6 +1,6 @@
 import { env as bindings, SELF } from "cloudflare:test";
 import { expect, test } from "vitest";
-import { SHARED_ANALYST } from "./identity.ts";
+import { visitor } from "./identity.ts";
 import backend, { type Env } from "./index.ts";
 
 test("while sign-in is on, a visitor who has not signed in is refused everywhere", async () => {
@@ -15,7 +15,7 @@ test("the health check names the environment", async () => {
 });
 
 test("people can see who they are", async () => {
-  expect(await (await SELF.fetch("https://api.example/api/me")).json()).toEqual({ email: SHARED_ANALYST });
+  expect(await (await SELF.fetch("https://api.example/api/me")).json()).toEqual({ name: (await visitor("")).name });
 });
 
 test("an unknown address is refused", async () => {
@@ -45,4 +45,23 @@ test("a refused request says why", async () => {
   expect([response.status, await response.json()]).toEqual([400, { error: "speed must be from 1 to 10" }]);
   expect((await post("/stream/unknown", {})).status).toBe(404);
   expect((await api("/stream/start", { method: "POST", body: "not json" })).status).toBe(400);
+});
+
+test("each evidence view is logged with the visitor's name", async () => {
+  const { DB } = bindings as unknown as Env;
+  await DB.batch([
+    DB.prepare("INSERT INTO model_versions (version, threshold, evaluation, created_at) VALUES ('m', 0, '{}', 0)"),
+    DB.prepare(
+      `INSERT INTO incidents (id, client_ip, attack_type, severity, score, threshold, model_version, reasons, detected_at, updated_at)
+       VALUES ('INC-7', '198.18.0.1', 'scanning', 'low', 1, 0, 'm', '[]', 0, 0)`,
+    ),
+    DB.prepare(
+      "INSERT INTO evidence (id, incident_id, kind, content, created_at) VALUES ('INC-7-1', 'INC-7', 'traffic', '[]', 0)",
+    ),
+  ]);
+  await api("/incidents/INC-7/evidence", { headers: { "x-visitor": "browser-1" } });
+  await api("/incidents/INC-none/evidence");
+  const { results } = await DB.prepare("SELECT subject, event, actor, detail FROM audit").all();
+  const actor = (await visitor("browser-1")).name;
+  expect(results).toEqual([{ subject: "INC-7", event: "evidence_viewed", actor, detail: '{"evidence":["INC-7-1"]}' }]);
 });

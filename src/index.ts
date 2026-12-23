@@ -1,9 +1,11 @@
 /** The backend Worker: every request under /api/ arrives here from the UI. */
 
 import type { TextModel } from "./assistant.ts";
+import { addToLog } from "./audit.ts";
 import type { Chat } from "./chat.ts";
 import { explainIncident } from "./explain.ts";
-import { identify } from "./identity.ts";
+import { archiveChat, chatsAbout, listChats, withCurrentStatus } from "./history.ts";
+import { identify, type Person } from "./identity.ts";
 import { getEvidence, getIncident, listIncidents } from "./queries.ts";
 import { SCENARIOS, type Simulator } from "./simulator.ts";
 import type { Window } from "./window.ts";
@@ -14,7 +16,7 @@ export interface Env {
   ASSETS: Fetcher;
   /** Workers AI. */
   AI: Ai;
-  /** One object per person and chat. */
+  /** One object per chat. */
   CHAT: DurableObjectNamespace<Chat>;
   WINDOW: DurableObjectNamespace<Window>;
   SIMULATOR: DurableObjectNamespace<Simulator>;
@@ -22,7 +24,7 @@ export interface Env {
   DB: D1Database;
   /** `demo`, or `local` during development. */
   ENVIRONMENT: string;
-  /** `off` treats everyone as one shared analyst. Anything else requires Cloudflare Access. */
+  /** `off` lets everyone in, with a name for each browser. Anything else requires Cloudflare Access. */
   SIGN_IN: string;
   /** Name of the Cloudflare Access team, as in NAME.cloudflareaccess.com. */
   ACCESS_TEAM: string;
@@ -33,7 +35,7 @@ export interface Env {
 const refuse = (error: string) => Response.json({ error }, { status: 400 });
 
 /** Answers requests to read or explain incidents, or returns null if the address is unknown. */
-async function incidents(request: Request, env: Env): Promise<Response | null> {
+async function incidents(request: Request, env: Env, person: Person): Promise<Response | null> {
   const { pathname, searchParams } = new URL(request.url);
   const [, explained] = pathname.match(/^\/api\/incidents\/([\w-]+)\/explanation$/) ?? [];
   if (explained && request.method === "POST") {
@@ -47,9 +49,15 @@ async function incidents(request: Request, env: Env): Promise<Response | null> {
     const [severity, status] = ["severity", "status"].map((name) => searchParams.get(name) ?? undefined);
     return Response.json(await listIncidents(env.DB, { from, to, severity, status }));
   }
-  const [, id, part] = pathname.match(/^\/api\/incidents\/([\w-]+)(\/evidence)?$/) ?? [];
+  const [, id, part] = pathname.match(/^\/api\/incidents\/([\w-]+)\/?(evidence|chats)?$/) ?? [];
   if (!id) return null;
-  if (part) return Response.json(await getEvidence(env.DB, id));
+  if (part === "chats") return Response.json(await chatsAbout(env.DB, person, id));
+  if (part) {
+    const evidence = await getEvidence(env.DB, id);
+    const detail = { evidence: evidence.map((item) => item.id) };
+    if (evidence.length) await addToLog(env.DB, { subject: id, event: "evidence_viewed", actor: person.name, detail });
+    return Response.json(evidence);
+  }
   const incident = await getIncident(env.DB, id);
   return incident && Response.json(incident);
 }
@@ -83,17 +91,29 @@ async function stream(request: Request, env: Env): Promise<Response | null> {
   }
 }
 
-/** Reads or continues one chat of the person, or returns null if the address is unknown. */
-async function chats(request: Request, env: Env, email: string): Promise<Response | null> {
-  const [, id] = new URL(request.url).pathname.match(/^\/api\/chats\/([\w-]{1,64})\/messages$/) ?? [];
+/** Lists, reads, continues or archives chats, or returns null if the address is unknown. */
+async function chats(request: Request, env: Env, person: Person): Promise<Response | null> {
+  const { pathname, searchParams } = new URL(request.url);
+  const reading = request.method === "GET";
+  if (pathname === "/api/chats" && reading) {
+    return Response.json(await listChats(env.DB, person, searchParams.get("search") ?? undefined));
+  }
+  const [, id, part] = pathname.match(/^\/api\/chats\/([\w-]{1,64})\/(messages|archive)$/) ?? [];
   if (!id) return null;
-  // The name holds the person, so nobody can reach another person's chat
-  const chat = env.CHAT.get(env.CHAT.idFromName(`${email}|${id}`));
-  if (request.method === "GET") return Response.json(await chat.history());
-  if (request.method !== "POST") return null;
+  if (part === "archive") {
+    if (reading) return null;
+    if (await archiveChat(env.DB, id, person)) return Response.json({ archived: true });
+    return Response.json({ error: "only the person who started a chat can archive it" }, { status: 403 });
+  }
+  const chat = env.CHAT.get(env.CHAT.idFromName(id));
+  if (reading) {
+    const history = await chat.history();
+    return Response.json({ ...history, messages: await withCurrentStatus(env.DB, history.messages) });
+  }
   try {
     const body = await request.json<{ question: string; time_zone: string; incident?: string }>();
-    const stream = await chat.ask(body.question, { timeZone: body.time_zone, openIncident: body.incident });
+    const situation = { timeZone: body.time_zone, openIncident: body.incident, chat: id, person };
+    const stream = await chat.ask(body.question, situation);
     return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache" } });
   } catch (error) {
     return refuse((error as Error).message);
@@ -101,22 +121,22 @@ async function chats(request: Request, env: Env, email: string): Promise<Respons
 }
 
 /** Finds the part of the API that answers a request. */
-function route(request: Request, env: Env, email: string): Promise<Response | null> {
+function route(request: Request, env: Env, person: Person): Promise<Response | null> {
   const { pathname } = new URL(request.url);
   if (pathname.startsWith("/api/stream")) return stream(request, env);
-  if (pathname.startsWith("/api/chats")) return chats(request, env, email);
-  return incidents(request, env);
+  if (pathname.startsWith("/api/chats")) return chats(request, env, person);
+  return incidents(request, env, person);
 }
 
 export default {
   /** Routes one request. */
   async fetch(request: Request, env: Env): Promise<Response> {
-    const email = await identify(request, env);
-    if (!email) return Response.json({ error: "sign in first" }, { status: 401 });
+    const person = await identify(request, env);
+    if (!person) return Response.json({ error: "sign in first" }, { status: 401 });
     const { pathname } = new URL(request.url);
     if (pathname === "/api/health") return Response.json({ status: "ok", environment: env.ENVIRONMENT });
-    if (pathname === "/api/me") return Response.json({ email });
-    return (await route(request, env, email)) ?? Response.json({ error: "not found" }, { status: 404 });
+    if (pathname === "/api/me") return Response.json({ name: person.name });
+    return (await route(request, env, person)) ?? Response.json({ error: "not found" }, { status: 404 });
   },
 } satisfies ExportedHandler<Env>;
 

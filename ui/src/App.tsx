@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { call, type Evidence, type Explanation, type Incident, type IncidentPage, type StreamStatus } from "./api";
+import {
+  type ChatSummary,
+  call,
+  type Evidence,
+  type Explanation,
+  type Incident,
+  type IncidentPage,
+  type StreamStatus,
+} from "./api";
+import { ChatList } from "./ChatList";
 import { type ChatPanel, openChat } from "./chat";
 import { startOfDay, words } from "./format";
 import { IncidentDetail } from "./IncidentDetail";
@@ -14,9 +23,18 @@ const STATUSES = ["new", "in_progress", "escalated", "closed"];
 export function App() {
   const [status, setStatus] = useState<StreamStatus>();
   const [page, setPage] = useState<IncidentPage>();
-  const [detail, setDetail] = useState<{ incident: Incident; evidence: Evidence[]; explanation?: Explanation }>();
+  const [detail, setDetail] = useState<{
+    incident: Incident;
+    evidence: Evidence[];
+    explanation?: Explanation;
+    chats: ChatSummary[];
+  }>();
   const [filter, setFilter] = useState({ day: "today", severity: "", status: "" });
   const [error, setError] = useState("");
+  const [chats, setChats] = useState<ChatSummary[]>([]);
+  const [search, setSearch] = useState("");
+  const [openChatId, setOpenChatId] = useState<string>();
+  const [chatChanges, setChatChanges] = useState(0);
 
   const refresh = useCallback(async () => {
     const query = new URLSearchParams();
@@ -45,11 +63,30 @@ export function App() {
   const chat = useRef<ChatPanel>(null);
   const selectRef = useRef<(id: string) => void>(() => undefined);
   useEffect(() => {
-    chat.current = openChat(chatPlace.current as HTMLElement, (id) => selectRef.current(id));
+    chat.current = openChat(chatPlace.current as HTMLElement, {
+      onIncident: (id) => selectRef.current(id),
+      onChange(id) {
+        setOpenChatId(id);
+        setChatChanges((n) => n + 1);
+      },
+    });
     return () => chat.current?.close();
   }, []);
   const openIncident = detail?.incident.id;
   useEffect(() => chat.current?.setIncident(openIncident), [openIncident]);
+
+  // Also runs when chatChanges goes up, to get a fresh list
+  useEffect(() => {
+    // Waits for a pause in typing
+    const timer = setTimeout(
+      () =>
+        call<ChatSummary[]>(`/chats?${new URLSearchParams({ search })}`)
+          .then(setChats)
+          .catch((problem: Error) => setError(problem.message)),
+      search ? 300 : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [search, chatChanges]);
 
   /** Runs a stream command, then shows its effect. */
   const act = (path: string, body: object) =>
@@ -58,15 +95,24 @@ export function App() {
       .catch((problem: Error) => setError(problem.message));
   /** Loads the selected incident. */
   const select = (id: string) =>
-    Promise.all([call<Incident>(`/incidents/${id}`), call<Evidence[]>(`/incidents/${id}/evidence`)])
-      .then(async ([incident, evidence]) => {
-        setDetail({ incident, evidence });
+    Promise.all([
+      call<Incident>(`/incidents/${id}`),
+      call<Evidence[]>(`/incidents/${id}/evidence`),
+      call<ChatSummary[]>(`/incidents/${id}/chats`),
+    ])
+      .then(async ([incident, evidence, chats]) => {
+        setDetail({ incident, evidence, chats });
         const explanation = await call<Explanation>(`/incidents/${id}/explanation`, {});
         // Another incident may have been opened in the meantime
         setDetail((now) => (now?.incident === incident ? { ...now, explanation } : now));
       })
       .catch((problem: Error) => setError(problem.message));
   selectRef.current = select;
+  /** Hides one of the visitor's own chats. */
+  const archive = (id: string) =>
+    call(`/chats/${id}/archive`, {})
+      .then(() => setChatChanges((n) => n + 1))
+      .catch((problem: Error) => setError(problem.message));
   /** Returns a menu that sets one part of the filter. */
   const menu = (name: "severity" | "status", values: string[]) => (
     <select aria-label={name} value={filter[name]} onChange={(event) => setFilter({ ...filter, [name]: event.target.value })}>
@@ -87,6 +133,14 @@ export function App() {
       </header>
       {error && <p role="alert">{error}</p>}
       <main>
+        <ChatList
+          chats={chats}
+          search={search}
+          current={openChatId}
+          onSearch={setSearch}
+          onOpen={(id) => chat.current?.open(id)}
+          onArchive={archive}
+        />
         <section>
           <div className="controls">
             <select aria-label="day" value={filter.day} onChange={(event) => setFilter({ ...filter, day: event.target.value })}>
@@ -97,7 +151,7 @@ export function App() {
             {menu("status", STATUSES)}
           </div>
           {page && <IncidentList page={page} selected={detail?.incident.id} onSelect={select} />}
-          {detail && <IncidentDetail {...detail} />}
+          {detail && <IncidentDetail {...detail} onChat={(id) => chat.current?.open(id)} />}
         </section>
         <section className="chat-container" aria-label="Assistant" ref={chatPlace} />
       </main>

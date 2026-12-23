@@ -29,7 +29,7 @@ h1 {
 }
 main {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: 12rem minmax(0, 3fr) minmax(0, 2fr);
   gap: 1rem;
   padding: 1rem;
 }
@@ -58,6 +58,9 @@ select {
   color: #1d4ed8;
   text-decoration: underline;
   cursor: pointer;
+}
+table .link {
+  white-space: nowrap;
 }
 table {
   width: 100%;
@@ -118,9 +121,54 @@ small {
   border-radius: 8px;
   overflow: hidden;
 }
+.chat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
 .new-chat {
-  align-self: flex-end;
-  margin: 0.5rem;
+  white-space: nowrap;
+}
+.author {
+  display: block;
+}
+.chat-list h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.chat-list input {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+.chat-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-list li {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.chat-list li[aria-current="true"] {
+  background: #fff2e6;
+}
+.chat-list small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.chat-list .link {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.archive {
+  padding: 0 0.4rem;
+  font-size: 0.8rem;
 }
 .chat-messages {
   flex: 1;

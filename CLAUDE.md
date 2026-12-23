@@ -76,9 +76,10 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - **Detection path:** `simulator.ts` (sends traffic every 2 s) → `window.ts` (cleans it with `ingest.ts`, stores it, scores every 5 s) → `detect.ts` (reasons, group, severity) → `incidents.ts` (D1). All times inside it are on the simulator's clock, so speed does not change the features.
 - Secrets are removed at ingest after the payload is measured, so stored events carry `payload`.
 - `assets/` is ignored by Git. `npm run assets` fills it from `models/` and `data/full/`, so run `generate.py` and `detector_eval.export` first. Never copy labels into it.
-- **Assistant:** `chat.ts` (one Durable Object per person and chat; `idFromName` holds the person, so chats are private) → `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
+- **Assistant:** `chat.ts` (one Durable Object per chat, public to all visitors; `history.ts` keeps the searchable copy in D1) → `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
+- `audit.ts` is the append-only log. Save an entry with every change to an incident, and never update or delete entries.
 - `explain.ts` writes explanations. Keep its check that every cited evidence ID exists; Llama does sometimes invent one.
-- `SIGN_IN` is `off` in `wrangler.jsonc`, so everyone is `SHARED_ANALYST`. Take the person from `identify()`, so that Access can be switched on later.
+- `SIGN_IN` is `off` in `wrangler.jsonc`, so each browser is a visitor named from its random `x-visitor` ID. `Person.key` tells visitors apart and must never be sent to the page. Take the person from `identify()`, so that Access can be switched on later.
 - `migrations/` holds the D1 schema. Never edit a migration that has been pushed; add a new one. Every backend test file starts with all migrations applied to an empty database.
 - `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.
 - Keep `wrangler` at the exact version that `@cloudflare/vitest-pool-workers` depends on. A second copy costs about 300 MB, and compatibility dates must not be newer than its runtime.

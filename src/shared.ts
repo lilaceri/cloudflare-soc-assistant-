@@ -85,6 +85,10 @@ export interface ChatMessage {
   /** Incident lists from the database that came with the answer. */
   lists: IncidentPage[];
   tools: ToolUse[];
+  /** Who asked, for questions. */
+  author?: string;
+  /** Earlier chats that the answer points to. */
+  chats: ChatSummary[];
 }
 
 /** A chat, and whether an answer is still being written. */
@@ -101,4 +105,17 @@ export interface Explanation {
   /** IDs of the evidence that the explanation rests on. */
   cited: string[];
   written_by: "llm" | "template";
+}
+
+/** One line of the chat list. */
+export interface ChatSummary {
+  id: string;
+  title: string;
+  /** Who started it. */
+  owner: string;
+  updated_at: number;
+  /** Whether the reader started it, and so may archive it. */
+  mine: boolean;
+  /** Text around the words that were searched for. */
+  excerpt?: string;
 }

@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeEach, expect, test } from "vitest";
+import { findTampering } from "./audit.ts";
 import { findAlerts } from "./detect.ts";
 import { EVIDENCE_LIMIT, saveAlerts } from "./incidents.ts";
 import type { Env } from "./index.ts";
@@ -18,7 +19,9 @@ async function detect(events: SentEvent[], after = 0, run = "run-1", now = 1_000
 }
 
 beforeEach(async () => {
-  await DB.batch(["evidence", "decisions", "incidents", "model_versions"].map((table) => DB.prepare(`DELETE FROM ${table}`)));
+  await DB.batch(
+    ["audit", "evidence", "decisions", "incidents", "model_versions"].map((table) => DB.prepare(`DELETE FROM ${table}`)),
+  );
 });
 
 test("an alert becomes an incident with its reasons and model version", async () => {
@@ -91,4 +94,28 @@ test("a higher score clears the explanation, because its reasons have changed", 
   await DB.prepare("UPDATE incidents SET explanation = 'Four logins failed.', suggested_type = 'Brute force'").run();
   await detect([...failedLogins(4), ...failedLogins(20, 6_000)], 5_000);
   expect(await incidents()).toMatchObject([{ explanation: null, suggested_type: null }]);
+});
+
+test("each detection is logged with its score and model version, once", async () => {
+  await detect(failedLogins(4));
+  await detect(failedLogins(4));
+  await detect([...failedLogins(4), ...failedLogins(20, 6_000)], 5_000);
+  const { results } = await DB.prepare("SELECT event, actor, detail FROM audit ORDER BY position").all<{ detail: string }>();
+  expect(results).toMatchObject([
+    { event: "detected", actor: "Detector" },
+    { event: "score_raised", actor: "Detector" },
+  ]);
+  expect(results.map(({ detail }) => JSON.parse(detail))).toEqual([
+    { score: 5, severity: "medium", model_version: "test" },
+    { score: 20, severity: "high", model_version: "test" },
+  ]);
+  expect(await findTampering(DB, (await incidents())[0].id as string)).toBeNull();
+});
+
+test("scoring a round again after its incident was closed changes nothing", async () => {
+  await detect(failedLogins(4));
+  await DB.prepare("UPDATE incidents SET status = 'closed'").run();
+  await detect(failedLogins(4));
+  expect(await incidents()).toMatchObject([{ status: "closed" }]);
+  expect((await DB.prepare("SELECT * FROM audit").all()).results).toHaveLength(1);
 });

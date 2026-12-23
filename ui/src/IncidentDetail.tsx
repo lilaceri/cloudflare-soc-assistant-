@@ -1,4 +1,4 @@
-import type { Evidence, Explanation, Incident } from "./api";
+import type { ChatSummary, Evidence, Explanation, Incident } from "./api";
 import { words } from "./format";
 
 /** One incident's explanation, reasons, model results and saved requests. The explanation arrives last. */
@@ -6,10 +6,14 @@ export function IncidentDetail({
   incident,
   evidence,
   explanation,
+  chats,
+  onChat,
 }: {
   incident: Incident;
   evidence: Evidence[];
   explanation?: Explanation;
+  chats: ChatSummary[];
+  onChat: (id: string) => void;
 }) {
   const { evaluation } = incident;
   const metrics = (["precision", "recall", "f1"] as const).filter((name) => name in evaluation);
@@ -42,6 +46,21 @@ export function IncidentDetail({
           <li key={feature}>{`${words(feature)}: ${value} (normally ${normal})`}</li>
         ))}
       </ul>
+      {chats.length > 0 && (
+        <>
+          <h3>Chats about this incident</h3>
+          <ul>
+            {chats.map(({ id, title, owner }) => (
+              <li key={id}>
+                <button type="button" className="link" onClick={() => onChat(id)}>
+                  {title}
+                </button>{" "}
+                <small>{owner}</small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <h3>Traffic</h3>
       {evidence.map(({ id, requests }) => (
         <div key={id} id={id}>
