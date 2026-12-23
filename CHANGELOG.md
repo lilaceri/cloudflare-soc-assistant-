@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Made the demo public by design: the readme links to it, and it needs no sign-in.
 - Added a readme with setup steps, results and known limits.
 - Llama now assesses an incident's traffic and recommends one named attack type, in explanations and in chat. This replaces the planned named rules (S4.4).
 - Removed per-client summaries from the plans: the detector scores the whole 60 s window (S4.1).

@@ -8,6 +8,20 @@ It runs on Cloudflare's free plans, and all traffic is made up.
 
 **One rule shapes the design: the model detects, the LLM explains, the analyst decides.** The large language model (LLM) never scores traffic, sets severity or changes an incident.
 
+## Try it
+
+**[Open the demo](https://soc-assistant.pages.dev)** and play the analyst. There is nothing to install and no sign-in.
+
+1. Press **Start** to play the simulated traffic.
+2. Choose an attack such as "xss" and press **Inject**.
+3. Open the incident when it appears, and read why it was flagged.
+4. Ask the chat "What incidents have happened today?"
+
+The demo is shared:
+- Everyone sees the same traffic and incidents, and anyone can start or stop the stream.
+- Your chat is saved, so please do not type anything private.
+- All visitors share one free daily LLM allowance. If the chat says that it is used up, detection and incidents still work, and it resets at 00:00 UTC.
+
 ## What it does
 
 - **Detects attacks live.** Traffic is scored every 5 seconds over the last 60 seconds. In a local test, an injected attack appeared as an incident in 4.2 seconds.
@@ -95,11 +109,7 @@ npx wrangler login
 npm run dev
 ```
 
-Open http://localhost:8788 and then:
-1. Press **Start**.
-2. Choose an attack such as "xss" and press **Inject**.
-3. Open the incident when it appears.
-4. Ask the chat "What incidents have happened today?"
+Open http://localhost:8788 and follow the steps under [Try it](#try-it).
 
 **Free allowance:** chat questions and new explanations use your account's 10,000 free Workers AI neurons a day. In local tests a chat question used 58 to 115. When the allowance runs out, detection, incidents and evidence keep working, and it resets at 00:00 UTC.
 
@@ -113,7 +123,7 @@ npm run deploy                            # check, test, build, update the datab
 
 If the project name `soc-assistant` is taken, your site gets a slightly different address.
 
-**Anyone who has the address can use the site.** The app's own sign-in check is off (`SIGN_IN` in `wrangler.jsonc`), so every visitor is the same shared analyst and can use up your daily allowance. Put Cloudflare Access in front of it to limit who gets in.
+**Anyone who has the address can use the site.** The demo has no sign-in (`SIGN_IN` is `off` in `wrangler.jsonc`), so every visitor is the same shared analyst and can use up your daily allowance. Put Cloudflare Access in front of it to limit who gets in.
 
 ## Tests
 

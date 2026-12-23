@@ -113,6 +113,9 @@ yes, close the issues and deploy
 37. [2026-12-23 21:24]
 Please make a comprehensive readme
 
+38. [2026-12-23 21:40]
+I dont want there to be any sign in requirements, for the purpose of this demo, anyone who finds the github should be able to test out my app and pretend to be an analyst
+
 Answers to Claude's questions
 -----------------------------
 

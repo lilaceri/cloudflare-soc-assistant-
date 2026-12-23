@@ -34,3 +34,4 @@
 | 2026-12-23 | Clear an incident's explanation when new alerts raise its score, and never save the template | Accepted | The saved text then always matches the stored reasons, and a short LLM failure does not stick |
 | 2026-12-23 | Have Llama assess flagged traffic and recommend a named attack type, in place of named rules | Accepted by the owner | Known gap: prompt injection is not flagged by the model, so Llama never sees it |
 | 2026-12-23 | Drop per-client summaries and score the whole 60 s window | Accepted by the owner | The live detector already works this way, at 5 to 8 ms of CPU a round |
+| 2026-12-23 | Keep the demo public with no sign-in, so that anyone who finds the repository can play the analyst | Accepted by the owner | Known cost: visitors share one stream and one free daily LLM allowance, and any of them can use it up |
