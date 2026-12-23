@@ -135,3 +135,15 @@ A: UK or Europe
 
 [2026-12-23 17:05] Q: Issue #3 asks for the Neo4j credentials to be stored as Worker secrets. How should I run that test?
 A: Deploy, then delete
+
+[2026-12-23 17:24] Q: Where should the graph of connected incidents live?
+A: Neo4j Aura
+
+[2026-12-23 17:24] Q: Go or no-go for issue #4: should the project go ahead on the free plan?
+A: Go
+
+[2026-12-23 17:24] Q: What should the UI be built with?
+A: For the chatbot follow the standard set in this: https://github.com/cloudflare/templates/tree/main/llm-chat-app-template
+
+[2026-12-23 17:24] Q: Tests must run on every change, and one command must deploy everything. How should that work?
+A: CI tests, manual deploy

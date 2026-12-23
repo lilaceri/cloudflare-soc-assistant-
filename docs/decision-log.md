@@ -14,3 +14,4 @@
 | 2026-12-23 | Text chat only, without voice | Accepted by the owner | Voice adds latency and cost without helping evidence review |
 | 2026-12-23 | Show each chat only to its owner, including chats linked to an incident | Accepted by the owner | The owner's choice, in place of the proposal to share incident chats with the team |
 | 2026-12-23 | Keep raw traffic for 7 days and everything else for 6 months | Accepted by the owner | The owner's choice, in place of the proposed 1 year for chats, evidence and audit |
+| 2026-12-23 | Keep the incident graph in Neo4j Aura, not in D1 tables | Accepted by the owner | It suits questions that follow many connections. S8.4 checks whether it is worth keeping |
