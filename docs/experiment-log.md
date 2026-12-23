@@ -2,6 +2,21 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E6. Scoring inside a Durable Object (S1.2), 2026-12-23
+
+- **Question:** can a Durable Object alarm on the free plan score a 5 s hop in under 1 s?
+- **Setup:** a throwaway Worker with the shared feature code, the scorer and model `1.0.0+4e516615`. Its alarm rebuilt and scored every hop in a 60 s window, which is more work than one hop. It was deleted afterwards.
+- **Result:** Cloudflare's own CPU figures, with no errors:
+
+| Events in the window | Client windows scored | CPU per alarm |
+|---|---|---|
+| 175 | 87 | 1 to 2 ms |
+| 1,095 (about the planned 20 a second) | 532 | 5 to 8 ms |
+| 3,023 | 1,440 | 18 to 58 ms |
+
+- **Same scores:** the highest score in each window matched a local run to six decimals.
+- **Not measured:** the first alarms after a start. Cloudflare's log stream missed them in all three runs, so these figures are for a warm object. The Worker itself started in 17 to 23 ms.
+
 ## E5. Llama 3.3 on the free plan (S1.1), 2026-12-23
 
 - **Question:** can a Workers Free account call Llama 3.3 with a tool, and how many neurons does a question use?

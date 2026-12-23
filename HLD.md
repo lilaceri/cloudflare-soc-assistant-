@@ -307,7 +307,7 @@ The audit log is append-only. It records each detection, model version, question
 | Llama picks the wrong tool | Six narrow tools, at most three rounds, a fixed question test set |
 | Llama 3.3 repeats a tool call it already has the answer to, as it did in three of five test runs | At most three rounds of tool calls |
 | LLM allowance runs out mid-demo | Show what is left, keep lists and evidence working, use saved explanations |
-| Free Workers and Workflow steps get 10 ms of CPU | Keep them thin and do heavy work in DOs; measure early |
+| Free Workers and Workflow steps get 10 ms of CPU | Keep them thin and do heavy work in DOs. Scoring a full window in a DO took 5 to 8 ms at the planned rate (E6 in the [experiment log](docs/experiment-log.md)) |
 | LLM output may not match the requested format | Validate, retry once, then use the template |
 | Neo4j Aura Free pauses after about 3 days without writes, and is deleted after 30 days paused | A daily scheduled write keeps it active; it can be rebuilt from D1 |
 | Graph and D1 disagree | D1 wins; the nightly check repairs the graph |

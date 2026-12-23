@@ -123,3 +123,12 @@ A: In the project
 
 [2026-12-23 16:50] Q: Should the test code for issues #1 to #3 stay in the public repository?
 A: Results only
+
+[2026-12-23 17:05] Q: Issue #2 needs CPU use measured in a Durable Object alarm on the free plan. May I deploy a temporary test Worker to your account?
+A: Deploy, then delete
+
+[2026-12-23 17:05] Q: Where will the demo mostly be used?
+A: UK or Europe
+
+[2026-12-23 17:05] Q: Issue #3 asks for the Neo4j credentials to be stored as Worker secrets. How should I run that test?
+A: Deploy, then delete

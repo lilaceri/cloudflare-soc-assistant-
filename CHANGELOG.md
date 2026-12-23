@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Confirmed that a Durable Object scores a full window at the planned rate in 5 to 8 ms of CPU on the free plan (S1.2).
 - Confirmed that Llama 3.3 works with tools on the free plan, at 316 neurons for a typical question (S1.1).
 - Added Wrangler, Cloudflare's command-line tool, as a development dependency.
 - Added `detector_eval.export`, which trains the chosen detector, sets its alert threshold, measures it on a fresh test set and saves it to `models/detector.json` (S4.3).
