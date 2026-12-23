@@ -67,6 +67,9 @@ Continue from where you left off.
 22. [2026-12-23 16:30]
 We will use the D&T xgboost-LR model for detections, please update HLD and push all commits
 
+23. [2026-12-23 16:31]
+change backlog/issues and close any that need closing
+
 Answers to Claude's questions
 -----------------------------
 

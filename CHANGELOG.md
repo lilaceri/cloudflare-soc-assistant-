@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Updated backlog stories S1.2, S3.1, S4.3 and S4.4, and issues #2, #14 and #15, to match the chosen detector.
 - Chose the diversified, two-phase XGBoost + LR model as the detector and updated the HLD.
 - Added an evaluation of three additions to XGBoost + LR: diversified bases, two-phase interaction and dynamic re-weighting ([results](docs/ensemble-evaluation.md)).
 - Reduced the memory the detector comparisons need, by not keeping raw events. Results are unchanged.

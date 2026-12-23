@@ -38,7 +38,7 @@ As the project owner, I want proof that the LLM runs for free, so that the desig
 **S1.2 Confirm that scoring runs inside a Durable Object (M)**
 As a developer, I want to score a sample window in a DO, so that Containers are not needed.
 *Done when:* a sample exported model scores one 5 s hop in under 1 s on the free plan.
-- [ ] Train a small Isolation Forest and export it as a data file
+- [ ] Train a small D+T XGBoost + LR model and export it as a data file
 - [ ] Write a minimal scorer in TypeScript
 - [ ] Measure CPU use in a DO alarm
 
@@ -94,7 +94,7 @@ As a presenter, I want realistic traffic with known attacks, so that the demo is
 *Done when:* the same seed always produces the same files, with labels stored separately.
 - [ ] Generate normal traffic for many dummy clients
 - [ ] Add scenarios: path scanning, credential stuffing, SQL injection, path traversal, scraping
-- [ ] Bring in suitable CSIC 2010 payloads, after checking the usage terms
+- [ ] Reserve CSIC 2010 as a held-out payload test
 - [ ] Split the data into training and held-out sets
 
 **S3.2 Live simulator (M)**
@@ -130,7 +130,7 @@ As a data scientist, I want one set of feature calculations, so that training an
 **S4.3 Train and export the model (M)**
 As a data scientist, I want to train in Python and export, so that the model runs for free.
 *Done when:* the exported model gives the same scores as Python on a fixed test set.
-- [ ] Train the behaviour and request detectors
+- [ ] Train the D+T XGBoost + LR detector, using the shared feature code from S4.2
 - [ ] Set the threshold from an alerts-per-hour budget
 - [ ] Export the model with a version number and its evaluation metrics
 - [ ] Add the score comparison test
@@ -139,7 +139,7 @@ As a data scientist, I want to train in Python and export, so that the model run
 As an analyst, I want each alert to state its main causes, so that I can understand it.
 *Done when:* every alert stores its score, threshold, model version and top features against normal.
 - [ ] Load the exported model in the Window DO
-- [ ] Add named rules for SQL injection and path traversal
+- [ ] Add named rules for SQL injection, path traversal and prompt injection
 - [ ] Save the top reasons with each alert
 - [ ] Set severity from fixed rules
 - [ ] Show "detection delayed" if scoring fails, then catch up
