@@ -4,7 +4,7 @@ A proof of concept that spots suspicious web traffic as it happens and lets a se
 
 It runs on Cloudflare's free plans, and all traffic is made up.
 
-![Live incidents on the left and the chat on the right](docs/screenshot.png)
+![Chats on the left, the incident list and an open incident in the middle, and the assistant on the right](docs/screenshot.png)
 
 ## Try it
 

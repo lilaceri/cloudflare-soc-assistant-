@@ -128,6 +128,9 @@ yes deploy now
 42. [2026-12-23 23:06]
 Can you add further details in the readme about exactly how the model scores incidents etc
 
+43. [2026-12-23 23:12]
+finish the quality report and update the screenshot
+
 Answers to Claude's questions
 -----------------------------
 
