@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { call, type Evidence, type Incident, type IncidentPage, type StreamStatus } from "./api";
+import { type ChatPanel, openChat } from "./chat";
 import { startOfDay, words } from "./format";
 import { IncidentDetail } from "./IncidentDetail";
 import { IncidentList } from "./IncidentList";
@@ -9,7 +10,7 @@ const REFRESH_MS = 3_000;
 const SEVERITIES = ["critical", "high", "medium", "low"];
 const STATUSES = ["new", "in_progress", "escalated", "closed"];
 
-/** The page: live incidents, and the selected one's details. */
+/** The page: live incidents and the selected one's details, beside the chat. */
 export function App() {
   const [status, setStatus] = useState<StreamStatus>();
   const [page, setPage] = useState<IncidentPage>();
@@ -39,6 +40,17 @@ export function App() {
     return () => clearInterval(timer);
   }, [refresh]);
 
+  // The chat panel is plain JavaScript, so React only gives it a place
+  const chatPlace = useRef<HTMLElement>(null);
+  const chat = useRef<ChatPanel>(null);
+  const selectRef = useRef<(id: string) => void>(() => undefined);
+  useEffect(() => {
+    chat.current = openChat(chatPlace.current as HTMLElement, (id) => selectRef.current(id));
+    return () => chat.current?.close();
+  }, []);
+  const openIncident = detail?.incident.id;
+  useEffect(() => chat.current?.setIncident(openIncident), [openIncident]);
+
   /** Runs a stream command, then shows its effect. */
   const act = (path: string, body: object) =>
     call(path, body)
@@ -49,6 +61,7 @@ export function App() {
     Promise.all([call<Incident>(`/incidents/${id}`), call<Evidence[]>(`/incidents/${id}/evidence`)])
       .then(([incident, evidence]) => setDetail({ incident, evidence }))
       .catch((problem: Error) => setError(problem.message));
+  selectRef.current = select;
   /** Returns a menu that sets one part of the filter. */
   const menu = (name: "severity" | "status", values: string[]) => (
     <select aria-label={name} value={filter[name]} onChange={(event) => setFilter({ ...filter, [name]: event.target.value })}>
@@ -81,6 +94,7 @@ export function App() {
           {page && <IncidentList page={page} selected={detail?.incident.id} onSelect={select} />}
           {detail && <IncidentDetail incident={detail.incident} evidence={detail.evidence} />}
         </section>
+        <section className="chat-container" aria-label="Assistant" ref={chatPlace} />
       </main>
     </>
   );

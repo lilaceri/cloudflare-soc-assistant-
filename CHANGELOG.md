@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added the chat panel beside the incidents. Lists in answers come from the database and open incidents, and an interrupted answer is fetched again (S6.1, S6.3).
 - Added saved chats: one Durable Object per person and chat, which streams answers, logs questions, tool calls and answers, and finishes an answer if the connection drops (S6.1).
 - Added the assistant's read-only tools (list incidents, get incident, get traffic, get metrics) and the answering loop, which allows at most three rounds of tool calls. The tools use a view of the database that refuses any change (S6.2).
 - Added the incidents page: a live, filterable list, incident details, and controls to start, speed up and stop the traffic or inject an attack (S3.2, S5.2, S5.3).

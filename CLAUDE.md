@@ -71,7 +71,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 ## Cloudflare application
 
 - `src/index.ts` is the backend Worker (`soc-assistant-api`). `ui/` is the Pages project (`soc-assistant`): React screens in `ui/src/`, and `ui/functions/api/` for the link to the backend.
-- The chat page follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
+- `ui/src/chat.ts` is the chat panel, mounted by `App.tsx`. It follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
 - The backend has no public address. `ENVIRONMENT` is `demo` in `wrangler.jsonc`, and `npm run dev` sets it to `local`.
 - **Detection path:** `simulator.ts` (sends traffic every 2 s) → `window.ts` (cleans it with `ingest.ts`, stores it, scores every 5 s) → `detect.ts` (reasons, group, severity) → `incidents.ts` (D1). All times inside it are on the simulator's clock, so speed does not change the features.
 - Secrets are removed at ingest after the payload is measured, so stored events carry `payload`.

@@ -30,3 +30,4 @@
 | 2026-12-23 | Show the live incident list beside the chat on one page | Accepted by the owner | The two halves of the core demo together |
 | 2026-12-23 | Keep the assistant inside the backend Worker, and give it a view of the database that only accepts single `SELECT` statements | Accepted | Follows the owner's choice of the simple path. The HLD's separate Query API can come later without changing the tools |
 | 2026-12-23 | Log questions, tool calls and answers in each chat's own Durable Object | Accepted | The HLD keeps each chat there in full. The hash-linked audit log (S2.4) comes later, as the owner ordered |
+| 2026-12-23 | Test the plain JavaScript chat panel with `happy-dom` | Accepted | It needs a page to run in. The package is a 20 MB development dependency and is not shipped |
