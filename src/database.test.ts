@@ -85,3 +85,29 @@ test("two audit entries cannot take the same place in one history", async () => 
   await insert("audit", entry);
   await expect(insert("audit", entry)).rejects.toThrow(/constraint/i);
 });
+
+test.each([
+  ["date", "SELECT * FROM incidents WHERE detected_at >= 1 ORDER BY detected_at DESC"],
+  ["client", "SELECT * FROM incidents WHERE client_ip = 'x' ORDER BY detected_at DESC"],
+  ["status", "SELECT * FROM incidents WHERE status = 'new' ORDER BY detected_at DESC"],
+  ["an incident's evidence", "SELECT * FROM evidence WHERE incident_id = 'x'"],
+  ["an incident's decisions", "SELECT * FROM decisions WHERE incident_id = 'x' ORDER BY created_at"],
+  ["a person's chats", "SELECT * FROM chats WHERE owner = 'x' ORDER BY updated_at DESC"],
+  ["a chat's messages", "SELECT * FROM messages WHERE chat_id = 'x' ORDER BY id"],
+])("finding records by %s uses an index and no extra sorting", async (_, sql) => {
+  const { results } = await DB.prepare(`EXPLAIN QUERY PLAN ${sql}`).all<{ detail: string }>();
+  const plan = results.map((r) => r.detail).join("; ");
+  expect(plan).toContain("USING INDEX");
+  expect(plan).not.toContain("TEMP B-TREE");
+});
+
+test("text search finds messages by word form, and forgets deleted ones", async () => {
+  await insert("chats", { id: "c-1", owner: "a", title: "t", created_at: 1, updated_at: 1 });
+  await insert("messages", { id: 1, chat_id: "c-1", role: "user", content: "Was that scanner authorised?", created_at: 1 });
+  await insert("messages", { id: 2, chat_id: "c-1", role: "user", content: "Show logins", created_at: 1 });
+  const search = async () =>
+    (await DB.prepare("SELECT rowid FROM message_search WHERE message_search MATCH 'scanners'").all()).results;
+  expect(await search()).toEqual([{ rowid: 1 }]);
+  await DB.prepare("DELETE FROM messages WHERE id = 1").run();
+  expect(await search()).toEqual([]);
+});
