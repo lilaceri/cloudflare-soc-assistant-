@@ -10,8 +10,8 @@
   "observability": { "enabled": true },
   "vars": {
     "ENVIRONMENT": "demo", // npm run dev replaces this with "local"
-    // From Cloudflare Access. Neither is secret. While they are empty, everyone is refused.
-    "ACCESS_TEAM": "",
+    "SIGN_IN": "off", // everyone is one shared analyst; "access" requires a Cloudflare Access sign-in
+    "ACCESS_TEAM": "soc-analysts",
     "ACCESS_AUDIENCE": ""
   }
 }

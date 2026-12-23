@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added a Cloudflare Access sign-in check, switched off for now: every visitor is one shared analyst (S2.2).
 - Added Biome, type checks, a GitHub Actions test run on every push, and `npm run deploy` (S2.1).
 - Added local and demo environments. The UI reaches the backend over a private service binding (S2.1).
 - Added the backend Worker and UI skeleton (S2.1). All TypeScript tests now run in Vitest, the backend ones inside Cloudflare's runtime.

@@ -254,7 +254,7 @@ The audit log is append-only. It records each detection, model version, question
 - **Neo4j credentials** are held only by the Query API and Graph Sync. Neo4j documents database-level read-only roles only for its higher tiers, so on the free tier read-only relies on the Query API's fixed queries.
 - **Data leaves Cloudflare:** Neo4j Aura receives client addresses, paths and decisions. That is fine for dummy data but needs a privacy review before real traffic is used.
 - **Wrong explanations:** the UI shows stored scores and evidence beside the LLM text. Evidence IDs that do not exist are rejected.
-- **Access:** Cloudflare Access for analysts; a separate credential for ingest.
+- **Access:** Cloudflare Access for analysts; a separate credential for ingest. Sign-in is postponed for the PoC, so the demo treats every visitor as one shared analyst.
 - **Privacy:** cookies, tokens and passwords are removed before storage. Cloudflare states that Workers AI content is not used for training.
 
 ## 7. Quality attributes

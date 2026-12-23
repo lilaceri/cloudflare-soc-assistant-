@@ -71,6 +71,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - `src/index.ts` is the backend Worker (`soc-assistant-api`). `ui/` is the Pages project (`soc-assistant`): React screens in `ui/src/`, and `ui/functions/api/` for the link to the backend.
 - The chat page follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
 - The backend has no public address. `ENVIRONMENT` is `demo` in `wrangler.jsonc`, and `npm run dev` sets it to `local`.
+- `SIGN_IN` is `off` in `wrangler.jsonc`, so everyone is `SHARED_ANALYST`. Take the person from `identify()`, so that Access can be switched on later.
 - `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.
 - Keep `wrangler` at the exact version that `@cloudflare/vitest-pool-workers` depends on. A second copy costs about 300 MB, and compatibility dates must not be newer than its runtime.
 

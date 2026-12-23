@@ -6,6 +6,8 @@ import { identify } from "./identity.ts";
 export interface Env {
   /** `demo`, or `local` during development. */
   ENVIRONMENT: string;
+  /** `off` treats everyone as one shared analyst. Anything else requires Cloudflare Access. */
+  SIGN_IN: string;
   /** Name of the Cloudflare Access team, as in NAME.cloudflareaccess.com. */
   ACCESS_TEAM: string;
   /** The Access application's audience tag. */

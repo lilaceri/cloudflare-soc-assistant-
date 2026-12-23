@@ -20,4 +20,6 @@
 | 2026-12-23 | Link the Pages UI to the backend Worker with a service binding | Accepted by the owner | The Worker then needs no public address |
 | 2026-12-23 | Run tests in GitHub Actions and deploy by hand | Accepted by the owner | No Cloudflare token needs to be stored on GitHub |
 | 2026-12-23 | Lint and format TypeScript with Biome | Accepted by the owner | One package with little setup |
-| 2026-12-23 | Sign in through Cloudflare Access with a Cloudflare or GitHub account, for 24 hours at a time | Accepted by the owner | People are recognised by email address, so the backend treats both the same |
+| 2026-12-23 | Sign in through Cloudflare Access with a Cloudflare or GitHub account, for 24 hours at a time | Postponed by the decision below | People are recognised by email address, so the backend treats both the same |
+| 2026-12-23 | Postpone sign-in, and treat every visitor as one shared analyst | Accepted by the owner | Strong authentication is not a priority for the PoC. Known risk: anyone with the demo address can change its made-up data and use up the daily LLM allowance |
+| 2026-12-23 | Incident statuses are new, in progress, escalated and closed; verdicts are true positive, false positive, benign and inconclusive; severities are low, medium, high and critical | Accepted by the owner | Assigning or reopening an incident moves it to in progress |

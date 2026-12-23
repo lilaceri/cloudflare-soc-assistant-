@@ -94,6 +94,10 @@ done, secrets are stored, I chose the Eu-west-1 region, text chat only, chats vi
 31. [2026-12-23 17:51]
 Change it so login method can be cloudflare or github
 
+32. [2026-12-23 18:02]
+team name: soc-analysts
+making this secure for proof of concept and having good authentication is not important so depriorize it
+
 Answers to Claude's questions
 -----------------------------
 
@@ -174,3 +178,15 @@ A: Fixed test user
 
 [2026-12-23 17:47] Q: How should ingest and its separate credential be built?
 A: Separate Worker, token
+
+[2026-12-23 18:04] Q: With proper sign-in postponed, who should the demo treat a visitor as?
+A: One shared analyst
+
+[2026-12-23 18:04] Q: Which statuses can an incident have?
+A: Add 'in progress' (new, in progress, escalated, closed)
+
+[2026-12-23 18:04] Q: Which verdicts can an analyst give an incident?
+A: Four (true positive, false positive, benign, inconclusive)
+
+[2026-12-23 18:04] Q: Which severity levels should incidents have?
+A: Add critical (low, medium, high, critical)

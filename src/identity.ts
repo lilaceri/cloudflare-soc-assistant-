@@ -2,8 +2,8 @@
 import { createRemoteJWKSet, type JWTVerifyGetKey, jwtVerify } from "jose";
 import type { Env } from "./index.ts";
 
-/** The made-up analyst used in local development, where Access does not run. */
-export const LOCAL_USER = "local.analyst@soc.example";
+/** The made-up analyst that everyone is while sign-in is off. */
+export const SHARED_ANALYST = "analyst@soc.example";
 
 /** The Access team's published keys, kept between requests. */
 let teamKeys: JWTVerifyGetKey | undefined;
@@ -16,7 +16,7 @@ let teamKeys: JWTVerifyGetKey | undefined;
  * @param keys - Finds the key that signed a token; defaults to the Access team's published keys.
  */
 export async function identify(request: Request, env: Env, keys?: JWTVerifyGetKey): Promise<string | null> {
-  if (env.ENVIRONMENT === "local") return LOCAL_USER;
+  if (env.SIGN_IN === "off") return SHARED_ANALYST;
   const token = request.headers.get("cf-access-jwt-assertion");
   if (!token || !env.ACCESS_TEAM || !env.ACCESS_AUDIENCE) return null;
   const issuer = `https://${env.ACCESS_TEAM}.cloudflareaccess.com`;

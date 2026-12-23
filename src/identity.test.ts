@@ -1,9 +1,9 @@
 import { generateKeyPair, SignJWT } from "jose";
 import { beforeAll, expect, test } from "vitest";
-import { identify, LOCAL_USER } from "./identity.ts";
+import { identify, SHARED_ANALYST } from "./identity.ts";
 import type { Env } from "./index.ts";
 
-const demo: Env = { ENVIRONMENT: "demo", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
+const demo: Env = { ENVIRONMENT: "demo", SIGN_IN: "access", ACCESS_TEAM: "team", ACCESS_AUDIENCE: "ui" };
 const valid = { email: "ana@soc.example", iss: "https://team.cloudflareaccess.com", aud: "ui", exp: Date.now() / 1000 + 60 };
 let pair: CryptoKeyPair;
 let otherPair: CryptoKeyPair;
@@ -47,11 +47,16 @@ test("a token without an email is refused", async () => {
   expect(await whoSent({ email: undefined })).toBeNull();
 });
 
+test("sign-in is required unless it is switched off exactly", async () => {
+  for (const SIGN_IN of ["", "Off", "false"])
+    expect(await identify(new Request("http://localhost/"), { ...demo, SIGN_IN })).toBeNull();
+});
+
 test("everyone is refused while the Access settings are missing", async () => {
   expect(await whoSent({}, { ...demo, ACCESS_AUDIENCE: "" })).toBeNull();
   expect(await whoSent({}, { ...demo, ACCESS_TEAM: "" })).toBeNull();
 });
 
-test("local development uses a made-up analyst", async () => {
-  expect(await identify(new Request("http://localhost/"), { ...demo, ENVIRONMENT: "local" })).toBe(LOCAL_USER);
+test("everyone is the shared analyst while sign-in is off", async () => {
+  expect(await identify(new Request("http://localhost/"), { ...demo, SIGN_IN: "off" })).toBe(SHARED_ANALYST);
 });
