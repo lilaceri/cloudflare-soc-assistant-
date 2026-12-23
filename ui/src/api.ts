@@ -1,13 +1,7 @@
 /** Talks to the backend. */
-import type { Evidence, Incident, IncidentSummary, SimulatorStatus, WindowStatus } from "../../src/shared";
+import type { Evidence, Incident, IncidentPage, IncidentSummary, SimulatorStatus, WindowStatus } from "../../src/shared";
 
-export type { Evidence, Incident, IncidentSummary };
-
-/** The reply of GET /api/incidents. */
-export interface IncidentPage {
-  total: number;
-  incidents: IncidentSummary[];
-}
+export type { Evidence, Incident, IncidentPage, IncidentSummary };
 
 /** The reply of GET /api/stream. */
 export interface StreamStatus {

@@ -34,13 +34,13 @@ const list = (page: Parameters<typeof IncidentList>[0]["page"]) =>
 const controls = (value: StreamStatus) => renderToStaticMarkup(<StreamControls status={value} onAction={() => undefined} />);
 
 test("the list shows each incident in words", () => {
-  const html = list({ total: 1, incidents: [incident] });
+  const html = list({ total: 1, counts: { high: 1 }, incidents: [incident] });
   for (const text of ["INC-1", "198.18.0.1", "login abuse", "high", "in progress"]) expect(html).toContain(text);
 });
 
 test("the list says when it is empty or cut off", () => {
-  expect(list({ total: 0, incidents: [] })).toContain("No incidents");
-  expect(list({ total: 300, incidents: [incident] })).toContain("Showing the newest 1 of 300");
+  expect(list({ total: 0, counts: {}, incidents: [] })).toContain("No incidents");
+  expect(list({ total: 300, counts: { high: 300 }, incidents: [incident] })).toContain("Showing the newest 1 of 300");
 });
 
 test("an incident shows its score, threshold, reasons and metrics, with a warning about the data", () => {

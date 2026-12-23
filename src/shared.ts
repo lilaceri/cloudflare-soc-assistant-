@@ -62,3 +62,10 @@ export interface SimulatorStatus {
   /** Scenarios injected in this run. */
   injected: string[];
 }
+
+/** A list of incidents. The total and the counts by severity are exact, even if the list was cut off. */
+export interface IncidentPage {
+  total: number;
+  counts: Record<string, number>;
+  incidents: IncidentSummary[];
+}

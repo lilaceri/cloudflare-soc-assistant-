@@ -1,7 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeAll, expect, test } from "vitest";
 import type { Env } from "./index.ts";
-import { getEvidence, getIncident, LIST_LIMIT, listIncidents } from "./queries.ts";
+import { getEvidence, getIncident, LIST_LIMIT, listIncidents, readOnly } from "./queries.ts";
 import testData from "./testing/test-data.sql?raw";
 
 const { DB } = env as unknown as Env;
@@ -15,7 +15,7 @@ beforeAll(async () => {
 
 test("incidents are listed newest first, with the total", async () => {
   expect(await ids({})).toEqual(["test-6", "test-5", "test-4", "test-3", "test-2", "test-1"]);
-  expect((await listIncidents(DB, {})).total).toBe(6);
+  expect(await listIncidents(DB, {})).toMatchObject({ total: 6, counts: { critical: 1, high: 1, medium: 2, low: 2 } });
 });
 
 test("the list filters by date, severity and status, alone or together", async () => {
@@ -50,4 +50,20 @@ test("an incident's requests can be read", async () => {
   const [evidence] = await getEvidence(DB, "test-3");
   expect(evidence).toMatchObject({ id: "test-ev-3", requests: [{ method: "GET", path: "/search" }] });
   expect(await getEvidence(DB, "test-1")).toEqual([]);
+});
+
+test("the read-only view answers queries and refuses every change", async () => {
+  const view = readOnly(DB);
+  expect((await listIncidents(view, { severity: "critical" })).total).toBeGreaterThan(0);
+  const changes = [
+    "UPDATE incidents SET status = 'closed'",
+    " delete FROM incidents",
+    "INSERT INTO chats (id) VALUES ('x')",
+    "DROP TABLE incidents",
+    "WITH x AS (SELECT 1) DELETE FROM incidents",
+    "PRAGMA user_version = 2",
+    "SELECT 1; DELETE FROM incidents",
+  ];
+  for (const sql of changes) expect(() => view.prepare(sql)).toThrow("read-only");
+  for (const other of ["exec", "dump", "withSession"]) expect(view).not.toHaveProperty(other);
 });

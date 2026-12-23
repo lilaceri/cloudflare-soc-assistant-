@@ -28,3 +28,4 @@
 | 2026-12-23 | Name attacks in four broad groups by fixed rules, and let Llama suggest a specific type | Accepted by the owner | The model says how suspicious traffic is, not what it is. The suggestion is shown as such and never affects severity |
 | 2026-12-23 | Severity starts at high for suspicious input, medium for login abuse and high volume, and low for scanning or errors. A score of 12 or more raises it one level. It can rise until a person changes the incident | Accepted by the owner | Fixed, explainable rules, chosen from validation results |
 | 2026-12-23 | Show the live incident list beside the chat on one page | Accepted by the owner | The two halves of the core demo together |
+| 2026-12-23 | Keep the assistant inside the backend Worker, and give it a view of the database that only accepts single `SELECT` statements | Accepted | Follows the owner's choice of the simple path. The HLD's separate Query API can come later without changing the tools |

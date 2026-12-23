@@ -76,6 +76,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 - **Detection path:** `simulator.ts` (sends traffic every 2 s) → `window.ts` (cleans it with `ingest.ts`, stores it, scores every 5 s) → `detect.ts` (reasons, group, severity) → `incidents.ts` (D1). All times inside it are on the simulator's clock, so speed does not change the features.
 - Secrets are removed at ingest after the payload is measured, so stored events carry `payload`.
 - `assets/` is ignored by Git. `npm run assets` fills it from `models/` and `data/full/`, so run `generate.py` and `detector_eval.export` first. Never copy labels into it.
+- **Assistant:** `assistant.ts` (the loop with Llama) → `tools.ts` (what it may look up) → `queries.ts`. It gets `readOnly(DB)`, which refuses anything but a single `SELECT`. Tests use `src/testing/ai.ts`, never the real LLM.
 - `SIGN_IN` is `off` in `wrangler.jsonc`, so everyone is `SHARED_ANALYST`. Take the person from `identify()`, so that Access can be switched on later.
 - `migrations/` holds the D1 schema. Never edit a migration that has been pushed; add a new one. Every backend test file starts with all migrations applied to an empty database.
 - `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.

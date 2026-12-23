@@ -26,7 +26,7 @@ const api = (path: string, init?: RequestInit) => SELF.fetch(`https://api.exampl
 const post = (path: string, body: object) => api(path, { method: "POST", body: JSON.stringify(body) });
 
 test("the incident list and single incidents can be read", async () => {
-  expect(await (await api("/incidents?severity=low&from=5")).json()).toEqual({ total: 0, incidents: [] });
+  expect(await (await api("/incidents?severity=low&from=5")).json()).toEqual({ total: 0, counts: {}, incidents: [] });
   expect((await api("/incidents?from=yesterday")).status).toBe(400);
   expect((await api("/incidents/INC-1")).status).toBe(404);
   expect((await api("/incidents", { method: "POST" })).status).toBe(404);

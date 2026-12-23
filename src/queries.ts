@@ -1,5 +1,5 @@
 /** Reads incidents. Nothing here can change them, so the assistant may use it too. */
-import type { Evidence, Incident, IncidentSummary } from "./shared.ts";
+import type { Evidence, Incident, IncidentPage, IncidentSummary } from "./shared.ts";
 
 /** What to list. Every part is optional. Times are milliseconds since 1970: from the start, up to but not including the end. */
 export interface IncidentFilter {
@@ -14,11 +14,8 @@ export const LIST_LIMIT = 200;
 
 const SUMMARY = "id, client_ip, attack_type, suggested_type, severity, status, verdict, score, detected_at";
 
-/** Returns the newest incidents that match a filter, and how many match in all. */
-export async function listIncidents(
-  db: D1Database,
-  filter: IncidentFilter,
-): Promise<{ total: number; incidents: IncidentSummary[] }> {
+/** Returns the newest incidents that match a filter, and exactly how many match. */
+export async function listIncidents(db: Database, filter: IncidentFilter): Promise<IncidentPage> {
   const conditions = [
     ["detected_at >= ?", filter.from],
     ["detected_at < ?", filter.to],
@@ -27,15 +24,19 @@ export async function listIncidents(
   ].filter(([, value]) => value !== undefined);
   const where = conditions.length ? `WHERE ${conditions.map(([sql]) => sql).join(" AND ")}` : "";
   const values = conditions.map(([, value]) => value);
-  const [count, list] = await db.batch([
-    db.prepare(`SELECT count(*) AS total FROM incidents ${where}`).bind(...values),
+  const [groups, list] = await db.batch([
+    db.prepare(`SELECT severity, count(*) AS n FROM incidents ${where} GROUP BY severity`).bind(...values),
     db.prepare(`SELECT ${SUMMARY} FROM incidents ${where} ORDER BY detected_at DESC, id LIMIT ${LIST_LIMIT}`).bind(...values),
   ]);
-  return { total: (count.results[0] as { total: number }).total, incidents: list.results as IncidentSummary[] };
+  const counts = Object.fromEntries(
+    (groups.results as { severity: string; n: number }[]).map(({ severity, n }) => [severity, n]),
+  );
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  return { total, counts, incidents: list.results as IncidentSummary[] };
 }
 
 /** Returns one incident, or null if there is none with this ID. */
-export async function getIncident(db: D1Database, id: string): Promise<Incident | null> {
+export async function getIncident(db: Database, id: string): Promise<Incident | null> {
   const row = await db
     .prepare(
       `SELECT i.id, client_ip, attack_type, suggested_type, severity, status, verdict, score, detected_at, assignee, i.threshold,
@@ -48,10 +49,32 @@ export async function getIncident(db: D1Database, id: string): Promise<Incident 
 }
 
 /** Returns an incident's saved requests, oldest first. */
-export async function getEvidence(db: D1Database, id: string): Promise<Evidence[]> {
+export async function getEvidence(db: Database, id: string): Promise<Evidence[]> {
   const { results } = await db
     .prepare("SELECT id, content, created_at FROM evidence WHERE incident_id = ? ORDER BY created_at, id")
     .bind(id)
     .all<{ id: string; content: string; created_at: number }>();
   return results.map(({ id, content, created_at }) => ({ id, created_at, requests: JSON.parse(content) }));
+}
+
+/** Returns the newest model version and its last evaluation, or null before the first incident. */
+export async function getModel(db: Database): Promise<{ version: string; threshold: number; evaluation: object } | null> {
+  const row = await db
+    .prepare("SELECT version, threshold, evaluation FROM model_versions ORDER BY created_at DESC LIMIT 1")
+    .first<{ version: string; threshold: number; evaluation: string }>();
+  return row && { ...row, evaluation: JSON.parse(row.evaluation) };
+}
+
+/** The part of the database that queries need. */
+export type Database = Pick<D1Database, "prepare" | "batch">;
+
+/** Returns a view of the database that refuses anything but reading. */
+export function readOnly(db: Database): Database {
+  return {
+    prepare(sql) {
+      if (!/^\s*SELECT\b[^;]*$/i.test(sql)) throw new Error("this view of the database is read-only");
+      return db.prepare(sql);
+    },
+    batch: (statements) => db.batch(statements),
+  };
 }
