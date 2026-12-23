@@ -55,3 +55,7 @@ A quick experiment recorded in the dataset spec found that an Isolation Forest a
 
 - Automatically commit changes to git using explicit and detailed commit messages
 - update prompts.txt file with each promot 
+- for any code implementations follow TDD and write relevant tests first: Strict RED → GREEN → REFACTOR test-driven development, including its "Python data science tests" and "Forbidden actions" rules. Run each new test by node ID and confirm it fails for the expected reason first.
+Mandatory type hints and Google-style docstrings for all functions and classes; test helpers get a doctest.
+Abstraction discipline, security rules, and no credentials, datasets, weights or run outputs in Git.
+Documentation records in the same change: changelog, decision log, experiment log, and user docs.
