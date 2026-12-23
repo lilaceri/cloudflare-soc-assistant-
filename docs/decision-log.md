@@ -17,3 +17,4 @@
 | 2026-12-23 | Keep the incident graph in Neo4j Aura, not in D1 tables | Accepted by the owner | It suits questions that follow many connections. S8.4 checks whether it is worth keeping |
 | 2026-12-23 | Go ahead on free plans | Accepted by the owner | Llama 3.3, scoring in a DO and Neo4j access all passed (S1.1 to S1.3) |
 | 2026-12-23 | Write the chat page in plain HTML, CSS and JavaScript like Cloudflare's `llm-chat-app-template`, and the other screens in React | Accepted by the owner | The owner's choice |
+| 2026-12-23 | Link the Pages UI to the backend Worker with a service binding | Accepted by the owner | The Worker then needs no public address |

@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added local and demo environments. The UI reaches the backend over a private service binding (S2.1).
 - Added the backend Worker and UI skeleton (S2.1). All TypeScript tests now run in Vitest, the backend ones inside Cloudflare's runtime.
 - Chose Neo4j Aura for the incident graph, and decided to go ahead on free plans (S1.4).
 - Settled voice (none), chat visibility (owner only) and data retention (7 days for traffic, 6 months for the rest) (S1.4).

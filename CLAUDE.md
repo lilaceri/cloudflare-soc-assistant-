@@ -41,6 +41,7 @@ The Cloudflare application needs its npm packages (`npm ci`). To change packages
 npm test                        # all TypeScript tests
 npx vitest run -t "NAME"        # one TypeScript test
 npm run build                   # build the UI into ui/dist/
+npm run dev                     # local environment: UI on localhost:8788, backend on localhost:8787
 ```
 
 The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and exit non-zero on failure. There is no option to run a single check. `check_full.py` needs `generate.py` to have been run first.
@@ -67,6 +68,8 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 
 - `src/index.ts` is the backend Worker (`soc-assistant-api`). `ui/` is the Pages project (`soc-assistant`): React screens in `ui/src/`, and `ui/functions/api/` for the link to the backend.
 - The chat page follows Cloudflare's `llm-chat-app-template`: plain HTML and JavaScript with streamed replies. Set text with `textContent`, not the template's `innerHTML`, because traffic text is untrusted.
+- The backend has no public address. `ENVIRONMENT` is `demo` in `wrangler.jsonc`, and `npm run dev` sets it to `local`.
+- `ui/package.json` must stay: without it, Wrangler uses the root config for Pages.
 - Keep `wrangler` at the exact version that `@cloudflare/vitest-pool-workers` depends on. A second copy costs about 300 MB, and compatibility dates must not be newer than its runtime.
 
 ## Detector comparison
