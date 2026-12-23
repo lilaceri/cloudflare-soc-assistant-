@@ -10,7 +10,7 @@
     "build": "vite build ui",
     "test": "vitest run",
     "check": "biome check . && tsc -p . && tsc -p ui",
-    "deploy": "npm run check && npm test && npm run build && wrangler deploy && wrangler --cwd ui pages deploy --branch main"
+    "deploy": "npm run check && npm test && npm run build && wrangler d1 migrations apply soc-assistant --remote && wrangler deploy && wrangler --cwd ui pages deploy --branch main"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

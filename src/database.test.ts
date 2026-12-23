@@ -1,6 +1,7 @@
 import { env } from "cloudflare:test";
 import { expect, test } from "vitest";
 import type { Env } from "./index.ts";
+import testData from "./testing/test-data.sql?raw";
 
 const { DB } = env as unknown as Env;
 
@@ -110,4 +111,17 @@ test("text search finds messages by word form, and forgets deleted ones", async 
   expect(await search()).toEqual([{ rowid: 1 }]);
   await DB.prepare("DELETE FROM messages WHERE id = 1").run();
   expect(await search()).toEqual([]);
+});
+
+test("the test data loads twice without duplicates and covers every status, severity and verdict", async () => {
+  const statements = testData.split(";\n").filter((sql) => sql.trim());
+  for (let i = 0; i < 2; i++) await DB.batch(statements.map((sql) => DB.prepare(sql)));
+  const { results } = await DB.prepare("SELECT status, severity, verdict FROM incidents WHERE id LIKE 'test-%'").all();
+  const values = new Set(results.flatMap((row) => Object.values(row)));
+  const severities = ["low", "medium", "high", "critical"];
+  const verdicts = [null, "true_positive", "false_positive", "benign", "inconclusive"];
+  expect(values).toEqual(new Set(["new", "in_progress", "escalated", "closed", ...severities, ...verdicts]));
+  for (const table of ["evidence", "decisions", "messages"]) {
+    expect((await DB.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())?.n).toBeGreaterThan(0);
+  }
 });

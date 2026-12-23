@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Added test data for local development. `npm run deploy` now updates the demo database first (S2.3).
 - Added database indexes and text search over chat messages (S2.3).
 - Added the database tables for incidents, evidence, decisions, chats, messages, audit and model versions (S2.3).
 - Added a Cloudflare Access sign-in check, switched off for now: every visitor is one shared analyst (S2.2).

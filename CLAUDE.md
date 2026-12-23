@@ -42,7 +42,8 @@ npm test                        # all TypeScript tests
 npx vitest run -t "NAME"        # one TypeScript test
 npm run build                   # build the UI into ui/dist/
 npm run check                   # Biome and type checks; npx biome check --write . fixes formatting
-npx wrangler d1 migrations apply soc-assistant --local   # update the local database; --remote for the demo
+npx wrangler d1 migrations apply soc-assistant --local   # update the local database; npm run deploy updates the demo
+npx wrangler d1 execute soc-assistant --local --file src/testing/test-data.sql   # load made-up records locally
 npm run deploy                  # check, test, build and deploy to the demo environment
 npm run dev                     # local environment: UI on localhost:8788, backend on localhost:8787
 ```
