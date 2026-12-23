@@ -77,3 +77,4 @@ The HLD names an Isolation Forest as the behaviour detector, but the detector co
 Mandatory type hints and Google-style docstrings for all functions and classes; test helpers get a doctest.
 Abstraction discipline, security rules, and no credentials, datasets, weights or run outputs in Git.
 Documentation records in the same change: changelog, decision log, experiment log, and user docs.
+- do not recommend stuff unless asked
