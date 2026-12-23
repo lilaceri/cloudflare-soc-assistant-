@@ -4,6 +4,7 @@ import { DurableObject } from "cloudflare:workers";
 import { addNeurons, noteIfUsedUp } from "./allowance.ts";
 import { answer, type TextModel } from "./assistant.ts";
 import { addToLog } from "./audit.ts";
+import type { ExampleMessage } from "./demo.ts";
 import { connect } from "./graph.ts";
 import { saveMessage } from "./history.ts";
 import type { Person } from "./identity.ts";
@@ -31,6 +32,8 @@ export class Chat extends DurableObject<Env> {
   /** The LLM. Tests replace it. */
   ai: TextModel = languageModel(this.env);
   private answering = false;
+  /** Whether a reset came while an answer was being written. */
+  private replaced = false;
   private readonly sql = this.ctx.storage.sql;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -51,6 +54,22 @@ export class Chat extends DurableObject<Env> {
       return { ...message, lists, tools, chats, proposals, author };
     });
     return { messages, answering: this.answering };
+  }
+
+  /** Replaces all messages, for a reset of the demo. An answer that is still being written is not saved. */
+  async restore(messages: ExampleMessage[], now: number): Promise<void> {
+    this.replaced = this.answering;
+    this.sql.exec("DELETE FROM messages");
+    for (const { role, content, author, ago } of messages) {
+      const detail = JSON.stringify({ author });
+      this.sql.exec(
+        "INSERT INTO messages (role, content, detail, created_at) VALUES (?, ?, ?, ?)",
+        role,
+        content,
+        detail,
+        now - ago,
+      );
+    }
   }
 
   /** Saves a question and streams the answer as server-sent events. The answer is saved even if nobody reads the stream. */
@@ -109,7 +128,8 @@ export class Chat extends DurableObject<Env> {
       send(JSON.stringify({ error: reason }));
     }
     await addNeurons(this.env.DB, detail.neurons).catch((error) => console.error("neurons not counted:", error));
-    if (content || detail.lists.length || detail.chats.length || detail.proposals.length) {
+    const written = content || detail.lists.length || detail.chats.length || detail.proposals.length;
+    if (written && !this.replaced) {
       const looked = detail.tools.flatMap(({ input }) => input.match(/INC-\w+/g) ?? []);
       await this.record("assistant", content, situation, looked, detail).catch((error) =>
         console.error("answer not saved:", error),
@@ -117,6 +137,7 @@ export class Chat extends DurableObject<Env> {
     }
     if (openIncident) this.ctx.waitUntil(startSync(this.env, [openIncident]));
     this.answering = false;
+    this.replaced = false;
     send("[DONE]");
     await writer.close().catch(() => undefined);
   }

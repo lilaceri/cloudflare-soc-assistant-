@@ -100,3 +100,15 @@ test.each([
   expect(textOf(pieces)).toBe(text);
   expect(inputs).toHaveLength(1);
 });
+
+test("a tool call that Llama writes as text is run, not shown", async () => {
+  const { ai } = fakeAi(["Let me look. ", '{"name": "get_inc', 'ident", "parameters": {"id": "INC-9"}}'], ["There is none."]);
+  const pieces = await ask(ai);
+  expect(textOf(pieces)).toBe("Let me look. There is none.");
+  expect(pieces).toContainEqual({ tool: "get_incident", input: '{"id":"INC-9"}' });
+});
+
+test("other text in braces is shown", async () => {
+  const { ai } = fakeAi(["The body was ", '{"qty":', "-1} each time."]);
+  expect(textOf(await ask(ai))).toBe('The body was {"qty":-1} each time.');
+});

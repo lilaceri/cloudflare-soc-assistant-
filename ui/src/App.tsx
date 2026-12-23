@@ -16,6 +16,7 @@ import { startOfDay, words } from "./format";
 import { IncidentActions } from "./IncidentActions";
 import { IncidentDetail } from "./IncidentDetail";
 import { IncidentList } from "./IncidentList";
+import { Reset } from "./Reset";
 import { StreamControls } from "./StreamControls";
 import { type Integrity, Timeline } from "./Timeline";
 
@@ -208,6 +209,7 @@ export function App() {
         </section>
         <section className="chat-container" aria-label="Assistant" ref={chatPlace} />
       </main>
+      <Reset onReset={(password) => call("/reset", { password }).then(() => location.reload())} />
     </>
   );
 }

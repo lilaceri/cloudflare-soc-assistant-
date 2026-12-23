@@ -28,7 +28,7 @@ interface Plan {
 }
 
 /** Works out what a change would do. Throws a Refusal if it is not allowed. */
-function plan(incident: Incident, { action, value, reason }: Draft, analyst: string): Plan {
+export function plan(incident: Pick<Incident, keyof Plan["after"]>, { action, value, reason }: Draft, analyst: string): Plan {
   const { status, severity, verdict, assignee } = incident;
   if (!ACTIONS.includes(action)) throw new Refusal(400, `unknown action; choose one of ${ACTIONS.join(", ")}`);
   if (typeof reason !== "string" || !reason.trim() || reason.length > REASON_LENGTH) {

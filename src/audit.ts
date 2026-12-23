@@ -24,19 +24,56 @@ async function hashOf(values: unknown[]): Promise<string> {
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/** One saved entry. */
+export interface AuditRow {
+  subject: string;
+  position: number;
+  event: string;
+  actor: string;
+  detail: string;
+  created_at: number;
+  previous_hash: string;
+  hash: string;
+}
+
+/** Returns the entry that follows `last`. */
+async function rowAfter(last: LastEntry | null, { subject, event, actor, detail }: AuditEvent, now: number): Promise<AuditRow> {
+  const row = {
+    subject,
+    position: (last?.position ?? 0) + 1,
+    event,
+    actor,
+    detail: JSON.stringify(detail),
+    created_at: now,
+    previous_hash: last?.hash ?? "",
+  };
+  return { ...row, hash: await hashOf(Object.values(row)) };
+}
+
+/** Returns new histories, for events in the order in which they happened. */
+export async function newHistories(events: (AuditEvent & { at: number })[]): Promise<AuditRow[]> {
+  const last = new Map<string, AuditRow>();
+  const rows: AuditRow[] = [];
+  for (const { at, ...event } of events) {
+    const row = await rowAfter(last.get(event.subject) ?? null, event, at);
+    last.set(event.subject, row);
+    rows.push(row);
+  }
+  return rows;
+}
+
 /** Prepares an entry that follows `last`, to be saved together with the change it records. */
 export async function auditEntry(
   db: D1Database,
-  { subject, event, actor, detail }: AuditEvent,
+  event: AuditEvent,
   last: LastEntry | null,
   now: number,
 ): Promise<D1PreparedStatement> {
-  const values = [subject, (last?.position ?? 0) + 1, event, actor, JSON.stringify(detail), now, last?.hash ?? ""];
   return db
     .prepare(
       "INSERT INTO audit (subject, position, event, actor, detail, created_at, previous_hash, hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .bind(...values, await hashOf(values));
+    .bind(...Object.values(await rowAfter(last, event, now)));
 }
 
 /** Finds the end of a subject's history. */

@@ -4,6 +4,7 @@ import { getTimeline, Refusal, rejectProposal, takeAction } from "./actions.ts";
 import { neuronsLeft } from "./allowance.ts";
 import { addToLog, findTampering } from "./audit.ts";
 import type { Chat } from "./chat.ts";
+import { isOwner } from "./demo.ts";
 import { explainIncident } from "./explain.ts";
 import { connect, type GraphLogin } from "./graph.ts";
 import { archiveChat, chatsAbout, listChats, withCurrentStatus } from "./history.ts";
@@ -28,6 +29,8 @@ export interface Env extends GraphLogin {
   CHAT: DurableObjectNamespace<Chat>;
   WINDOW: DurableObjectNamespace<Window>;
   SIMULATOR: DurableObjectNamespace<Simulator>;
+  /** The owner's password for a reset, stored as a secret. */
+  RESET_PASSWORD?: string;
   /** The system of record. */
   DB: D1Database;
   /** `demo`, or `local` during development. */
@@ -160,9 +163,21 @@ async function chats(request: Request, env: Env, person: Person): Promise<Respon
   }
 }
 
+/** Sets the demo back to its starting state, if the owner's password is right. */
+async function reset(request: Request, env: Env): Promise<Response> {
+  const { password } = await request.json<{ password: unknown }>().catch(() => ({ password: undefined }));
+  if (env.ENVIRONMENT !== "demo" || !(await isOwner(password, env.RESET_PASSWORD))) {
+    return Response.json({ error: "wrong password" }, { status: 403 });
+  }
+  await env.SIMULATOR.get(env.SIMULATOR.idFromName("live")).resetDemo();
+  if (env.NEO4J_URI) await env.GRAPH_SYNC.create({ params: { rebuild: true } });
+  return Response.json({ reset: true });
+}
+
 /** Finds the part of the API that answers a request. */
 function route(request: Request, env: Env, context: ExecutionContext, person: Person): Promise<Response | null> {
   const { pathname } = new URL(request.url);
+  if (pathname === "/api/reset" && request.method === "POST") return reset(request, env);
   if (pathname.startsWith("/api/stream")) return stream(request, env);
   if (pathname.startsWith("/api/chats")) return chats(request, env, person);
   return incidents(request, env, context, person);

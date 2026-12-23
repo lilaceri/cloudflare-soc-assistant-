@@ -1,6 +1,7 @@
 /** The Simulator Durable Object: plays recorded traffic into the window as a live stream. */
 
 import { DurableObject } from "cloudflare:workers";
+import { type History, restore } from "./demo.ts";
 import type { Env } from "./index.ts";
 import type { SentEvent } from "./ingest.ts";
 import type { SimulatorStatus } from "./shared.ts";
@@ -69,6 +70,17 @@ export class Simulator extends DurableObject<Env> {
     this.update({ running: false });
     await this.ctx.storage.deleteAlarm();
     return this.status();
+  }
+
+  /** Stops the stream and sets the demo back to its starting state. It runs here because a Worker has too little computing time. */
+  async resetDemo(): Promise<void> {
+    const response = await this.env.ASSETS.fetch("https://assets/history.json");
+    if (!response.ok) throw new Error("history.json is missing; run npm run assets");
+    const history = await response.json<History>();
+    await this.stop();
+    this.kv.delete("state");
+    await this.env.WINDOW.get(this.env.WINDOW.idFromName("live")).clear();
+    await restore(this.env.DB, this.env.CHAT, history, Date.now());
   }
 
   /** Changes how many times faster than real time the stream plays. */

@@ -13,11 +13,15 @@ export default defineConfig({
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
               bindings: { MIGRATIONS: await readD1Migrations("./migrations") },
-              assets: { directory: writeTestAssets(), binding: "ASSETS" },
+              assets: { directory: await writeTestAssets(), binding: "ASSETS" },
             },
           })),
         ],
-        test: { name: "backend", include: ["src/**/*.test.ts"], setupFiles: ["./src/testing/database.ts"] },
+        test: {
+          name: "backend",
+          include: ["src/**/*.test.ts", "data/demo/*.test.ts"],
+          setupFiles: ["./src/testing/database.ts"],
+        },
       },
       { oxc: { jsx: { runtime: "automatic" } }, test: { name: "ui", include: ["ui/**/*.test.{ts,tsx}"] } },
     ],

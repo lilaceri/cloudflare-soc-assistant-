@@ -26,6 +26,7 @@ type State = { run: string; clock: number; scored: number; delayed: number; seen
 export class Window extends DurableObject<Env> {
   private readonly sql = this.ctx.storage.sql;
   private model?: Model;
+  private round: Promise<void> = Promise.resolve();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -53,8 +54,23 @@ export class Window extends DurableObject<Env> {
     if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + ROUND_MS);
   }
 
+  /** Forgets all traffic, after any scoring round that is still saving. */
+  async clear(): Promise<void> {
+    await this.ctx.storage.deleteAlarm();
+    await this.round;
+    await this.ctx.storage.deleteAlarm(); // that round may have planned another
+    this.sql.exec("DELETE FROM batches");
+    this.sql.exec("DELETE FROM state");
+  }
+
   /** Runs one scoring round. */
   async alarm(): Promise<void> {
+    this.round = this.scoreRound();
+    await this.round;
+  }
+
+  /** Scores the windows that ended since the last round, and saves what the model flags. */
+  private async scoreRound(): Promise<void> {
     const state = this.state();
     if (!state) return;
     const { run, clock, scored } = state;

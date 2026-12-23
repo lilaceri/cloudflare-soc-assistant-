@@ -2,6 +2,9 @@
 
 ## 2026-12-23
 
+- Added an example history of two weeks: 24 incidents that the detector really found in recorded traffic, with decisions by "Example analysts" and texts that Llama wrote once (S10.1).
+- Added the reset, for the owner only: it deletes everything and restores the example history, also in the graph. It needs the secret `RESET_PASSWORD` (S10.1).
+- Llama now sees the user agents behind an incident, knows more attack names, and is told that a user agent proves nothing. A tool call that it writes into its answer is run instead of shown.
 - Added the Neo4j graph: a copy of incidents and what connects them. A Workflow copies each change, a nightly check repairs gaps, and `npm run graph:rebuild` rebuilds it (S8.1).
 - The assistant can find related incidents, say how they connect and how they were judged. If the graph gives no answer, a simpler match in D1 is used and the answer says so (S8.2).
 - When an incident is open, its reasons, evidence, decisions and related incidents go along with each question (S8.3).

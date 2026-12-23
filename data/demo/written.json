@@ -1,0 +1,194 @@
+{
+  "explanations": {
+    "INC-04393EF4": {
+      "explanation": "The client sent a high volume of requests in a short time, which is unusual. The client also repeated the same path many times, which is not typical. The traffic had a high error ratio, which suggests the client was trying something unusual.",
+      "suggested_type": "input fuzzing",
+      "cited": ["INC-04393EF4-1"]
+    },
+    "INC-060079AF": {
+      "explanation": "The client sent a high volume of POST requests to the /api/v1/basket endpoint with unusual quantities, including extremely large numbers and invalid characters. This is unusual because the quantities are not typical of normal user input. The traffic most likely is an input fuzzing attack, as it includes a variety of malformed and unexpected inputs.",
+      "suggested_type": "input fuzzing",
+      "cited": ["INC-060079AF-1"]
+    },
+    "INC-0F13B6D2": {
+      "explanation": "The client made repeated requests for the same non-existent URL, which is unusual. The client also sent requests with a high error ratio and made requests with missing or denied resources. The traffic most likely is a Log4Shell probe because it contains JNDI LDAP callbacks in the user agent string.",
+      "suggested_type": "Log4Shell probe",
+      "cited": ["INC-0F13B6D2-1"]
+    },
+    "INC-0FBDCA97": {
+      "explanation": "The client made many requests to different paths in a short time, which is unusual. The client also accessed non-existent pages and tried to access restricted areas. The traffic most likely is a directory scanning attack because it shows a large number of requests to different paths, including some that do not exist.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-0FBDCA97-1"]
+    },
+    "INC-12D4BB3D": {
+      "explanation": "The client sent many requests to different paths in a short time, which is unusual. The requests were mostly for paths that do not exist, which is also unusual. This traffic most likely is a directory scanning attack, as the client is trying many different paths. The large number of distinct paths and the short time frame support this.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-12D4BB3D-1"]
+    },
+    "INC-1E598F2D": {
+      "explanation": "The client made a high number of GET requests to different product pages in a short time, which is unusual because it exceeds the normal number of requests. The client accessed 20 different product pages, which is a large number of distinct paths. The value length of the requests is also unusually low. The traffic most likely is object ID enumeration, as it shows a sequential access to a large number of product IDs.",
+      "suggested_type": "object ID enumeration",
+      "cited": ["INC-1E598F2D-1"]
+    },
+    "INC-1FE700BC": {
+      "explanation": "The client made multiple failed login attempts to the same user account, which is unusual because of the high number of attempts in a short time. The traffic shows a burst of requests and a high error ratio, indicating potential abuse. The attack_type is likely brute force, as all login attempts are for the same user.",
+      "suggested_type": "brute force",
+      "cited": ["INC-1FE700BC-1"]
+    },
+    "INC-2A8AFA47": {
+      "explanation": "The client sent multiple POST requests to the /api/v1/convert endpoint with suspicious bodies, including commands like whoami and uname, which is unusual because it indicates an attempt to execute system commands. The client used a python-requests user agent. The traffic most likely is a command injection attack because it contains commands like whoami and uname.",
+      "suggested_type": "command injection",
+      "cited": ["INC-2A8AFA47-1"]
+    },
+    "INC-2D3D990F": {
+      "explanation": "The client made a large number of requests to different product and order pages in a short amount of time, which is unusual. The client also received many 403 Forbidden and 404 Not Found responses, indicating potential attempts to access unauthorized or non-existent pages. The traffic most likely is an object ID enumeration attack, as it shows the client trying to access a sequence of order IDs. The evidence that supports this is the series of GET requests to /account/orders/ with incrementing IDs.",
+      "suggested_type": "object ID enumeration",
+      "cited": ["INC-2D3D990F-1"]
+    },
+    "INC-553295E4": {
+      "explanation": "The client made unusual GET requests to the search endpoint with encoded and special characters in the query parameters, which is not typical of normal user behavior. The requests also resulted in error responses from the server. The traffic most likely is a SQL injection attack, as evidenced by the use of SQL syntax such as OR, ORDER BY, and UNION in the query parameters.",
+      "suggested_type": "SQL injection",
+      "cited": ["INC-553295E4-1"]
+    },
+    "INC-6836906B": {
+      "explanation": "The client made repeated GET requests to the same non-existent URL, which is unusual because it resulted in multiple 404 errors. The error ratio and number of errors are higher than normal. The traffic most likely is a directory scanning attack, as the repeated requests to a non-existent URL suggest an attempt to discover hidden directories or files.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-6836906B-1"]
+    },
+    "INC-6E22E098": {
+      "explanation": "The client made multiple GET requests to the search endpoint with queries containing special characters and SQL syntax, which is unusual because it does not resemble normal user behavior. The traffic includes queries with OR, ORDER BY, and UNION statements, which are commonly used in SQL injection attacks. The fact that some of these requests resulted in 500 errors suggests that the client may have been attempting to inject malicious SQL code. Based on this, the traffic most likely is a SQL injection attack.",
+      "suggested_type": "SQL injection",
+      "cited": ["INC-6E22E098-1"]
+    },
+    "INC-743C0BDC": {
+      "explanation": "The client sent multiple GET requests with URLs that are likely attempting to access internal or metadata services, which is unusual. The traffic shows a high error ratio and repeated paths, indicating potential probing. The traffic most likely is a server-side request forgery attack, as it shows attempts to access internal services like metadata and admin interfaces.",
+      "suggested_type": "server-side request forgery",
+      "cited": ["INC-743C0BDC-1"]
+    },
+    "INC-811B9E56": {
+      "explanation": "The client sent a high volume of POST requests to the /voucher/apply endpoint with different voucher codes, which is unusual because it resulted in a high error ratio. The client used a Python script to send these requests. The traffic most likely is a voucher code guessing attack because it shows a high number of attempts with different codes.",
+      "suggested_type": "voucher code guessing",
+      "cited": ["INC-811B9E56-1"]
+    },
+    "INC-8EE89711": {
+      "explanation": "The client made multiple GET requests to various files and directories that are not typically accessed by normal users, which is unusual. The client attempted to access sensitive files such as configuration files and administrative pages. The traffic most likely is a directory scanning attack, as it shows the client trying to access multiple directories and files that are commonly used in web applications. The high number of 404 errors and the types of files being requested support this assessment.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-8EE89711-1"]
+    },
+    "INC-90DC76E8": {
+      "explanation": "The client sent a high volume of GET requests to different paths, many of which returned 404 errors, indicating the client is trying to find existing paths. This behavior is unusual because the number of distinct paths is much higher than normal. The traffic most likely is a directory scanning attack, as the client is attempting to discover existing directories and files on the server.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-90DC76E8-1"]
+    },
+    "INC-B71A9D8D": {
+      "explanation": "The client sent requests with encoded values and repeated paths, which is unusual. The traffic shows attempts to access sensitive files like /etc/passwd and /etc/group. The attack_type is path traversal, as the traffic contains repeated ../ patterns in the file parameter.",
+      "suggested_type": "path traversal",
+      "cited": ["INC-B71A9D8D-1"]
+    },
+    "INC-BC0B7900": {
+      "explanation": "The client sent unusual GET requests with encoded and high-entropy values in the query parameters, which is not typical of normal user behavior. The requests also resulted in a high error ratio. The traffic most likely is a cross-site scripting attack, as it contains HTML and JavaScript code in the query parameters. Evidence IDs: INC-BC0B7900-1",
+      "suggested_type": "cross-site scripting",
+      "cited": ["INC-BC0B7900-1"]
+    },
+    "INC-C0008C8B": {
+      "explanation": "The client made multiple GET requests to various admin and report pages, which is unusual because it received many 401 and 403 error responses. The client's user agent is python-requests, which is often used for automated requests. The traffic most likely is directory scanning because the client is trying different URLs in a short period.",
+      "suggested_type": "directory scanning",
+      "cited": ["INC-C0008C8B-1"]
+    },
+    "INC-C03A8B8F": {
+      "explanation": "The client made a high number of requests to different product pages in a short amount of time, which is unusual. The client requested 20 different product pages in a burst, which is much higher than the normal amount. The traffic shows a pattern of sequential product IDs being requested. The traffic most likely is object ID enumeration, as it shows a sequential pattern of requesting different product IDs.",
+      "suggested_type": "object ID enumeration",
+      "cited": ["INC-C03A8B8F-1"]
+    },
+    "INC-CDD0BDDF": {
+      "explanation": "The client made many login attempts in a short time with different user values, which is unusual because it shows a high volume of failed logins with various users. The traffic most likely is a credential stuffing attack because it contains multiple failed login attempts with different user values. The evidence supports this because it shows 20 failed login attempts with 20 different user values in a short time. attack_type is credential stuffing.",
+      "suggested_type": "credential stuffing",
+      "cited": ["INC-CDD0BDDF-1"]
+    },
+    "INC-CE7D3954": {
+      "explanation": "The client sent GET requests with URLs that contain encoded directory traversal sequences, which is unusual because it indicates an attempt to access files outside the intended directory. The traffic shows multiple attempts to access sensitive files such as /etc/passwd and /etc/group. This traffic most likely is a path traversal attack, as it contains sequences like ..%2F..%2F and %252e%252e%252f that are commonly used in such attacks.",
+      "suggested_type": "path traversal",
+      "cited": ["INC-CE7D3954-1"]
+    },
+    "INC-FD0FE62C": {
+      "explanation": "The client made multiple failed login attempts to the same path with the same user, which is unusual because it has a high error ratio and repeated paths. The traffic most likely is a brute force attack because it shows multiple failed login attempts with the same user. The high error ratio and repeated paths support this assessment.",
+      "suggested_type": "brute force",
+      "cited": ["INC-FD0FE62C-1"]
+    },
+    "INC-FE2B1983": {
+      "explanation": "The client made multiple failed login attempts in a short time, which is unusual. The traffic shows a high error ratio and repeated attempts to access the same path. This traffic most likely is a credential stuffing attack, as it involves many different user values.",
+      "suggested_type": "credential stuffing",
+      "cited": ["INC-FE2B1983-1"]
+    }
+  },
+  "chats": [
+    {
+      "incident": "INC-553295E4",
+      "analyst": 1,
+      "messages": [
+        {
+          "question": "What is this client trying to do?",
+          "answer": "This client is likely trying to perform a SQL injection attack. The traffic shows multiple GET requests to the /search endpoint with suspicious queries, such as \"168%29%20OR%20%282%3D2\" and \"44%27%20ORDER%20BY%203--\", which are typical patterns of SQL injection attempts. The presence of error messages (500 status codes) in response to these queries also suggests that the client is trying to exploit a vulnerability in the application's database."
+        },
+        {
+          "question": "Did any of these requests succeed?",
+          "answer": "The traffic shows that some of the requests received a 200 status code, which typically indicates a successful request. For example, the requests to /products/632, /products/62, and /products/144 all received 200 status codes. Additionally, some of the requests to the /search endpoint, such as the one with the query \"admin%27--\", also received 200 status codes. However, it's worth noting that the presence of a 200 status code does not necessarily mean that the request was successful in the sense that it achieved its intended malicious purpose."
+        }
+      ]
+    },
+    {
+      "incident": "INC-FD0FE62C",
+      "analyst": 3,
+      "messages": [
+        {
+          "question": "Is this a real attack?",
+          "answer": "This incident shares its attack type with three other incidents. They were not judged yet. The traffic supports that it may be a brute force attack."
+        }
+      ]
+    },
+    {
+      "incident": "INC-12D4BB3D",
+      "analyst": 1,
+      "messages": [
+        {
+          "question": "Is this scan dangerous?",
+          "answer": "To assess if the scan is dangerous, we need to analyze the traffic and the incident facts. \n\nThe traffic shows a series of GET requests to different paths, many of which return 404 errors, indicating that the requested resources do not exist. This could be a sign of a directory scanning attack, where the attacker is trying to discover the structure and content of the web server. \n\nThe incident facts also suggest a high-volume attack, with a high severity score and a suggested type of directory scanning. \n\nTherefore, based on the traffic and incident facts, it appears that this scan could be dangerous, as it may be an attempt to gather information about the web server and potentially identify vulnerabilities to exploit. \n\nThe attack type that best matches this traffic is directory scanning, due to the large number of GET requests to different paths. \n\nIn conclusion, the scan is likely dangerous and warrants further investigation."
+        }
+      ]
+    },
+    {
+      "incident": "INC-FE2B1983",
+      "analyst": 2,
+      "messages": [
+        {
+          "question": "Could this just be someone who forgot their password?",
+          "answer": "No, it could not be someone who forgot their password. The traffic shows many different users in failed logins, which suggests credential stuffing, not someone trying to remember their password."
+        }
+      ]
+    },
+    {
+      "incident": "INC-CE7D3954",
+      "analyst": 2,
+      "messages": [
+        {
+          "question": "Which files did they try to read?",
+          "answer": "They tried to read /etc/passwd, /proc/self/environ and /etc/group."
+        },
+        {
+          "question": "How serious is this?",
+          "answer": "The incident INC-CE7D3954 is critical."
+        }
+      ]
+    },
+    {
+      "incident": "INC-743C0BDC",
+      "analyst": 3,
+      "messages": [
+        {
+          "question": "Why was this flagged?",
+          "answer": "The incident was flagged because the detection model found suspicious input in the web traffic. The reasons for this include a high value_encoded feature, an error_ratio of 0.64, and a high top_path_repeats value. These factors contributed to a score of 12.743475320285066, which exceeded the threshold of -0.194573."
+        }
+      ]
+    }
+  ]
+}

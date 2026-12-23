@@ -53,3 +53,6 @@
 | 2026-12-23 | Rank related incidents by how rare the thing they share is | Accepted | Sharing one payload says more than sharing the home page |
 | 2026-12-23 | Prepare only the related incidents in advance, and read the rest of the pack fresh from D1 | Accepted | The graph is the slow part. Statuses stay current without rebuilding |
 | 2026-12-23 | Delete the second Worker, `cloudflare-soc-assistant`, that Cloudflare built from GitHub after every push | Accepted by the owner | It took over the graph sync Workflow. Deploy only with `npm run deploy` |
+| 2026-12-23 | Build the example history from recorded traffic and the real detector, and name its analysts "Example analyst 1" to 3 | Accepted | Scores and evidence are real, and visitors can see that the decisions are examples |
+| 2026-12-23 | Commit the texts that Llama wrote for the example history | Accepted | A reset then uses none of the daily allowance |
+| 2026-12-23 | Show Llama the user agents of an incident, and tell it that they are easy to forge | Accepted | One attack hides in the user agent. Without the warning, Llama called a scan harmless because it claimed to be authorised |
