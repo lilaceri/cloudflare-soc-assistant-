@@ -98,6 +98,9 @@ Change it so login method can be cloudflare or github
 team name: soc-analysts
 making this secure for proof of concept and having good authentication is not important so depriorize it
 
+33. [2026-12-23 18:05]
+from now on prioritise tickets and tasks that focus on the simple concept of having the model detect incidents and the ability to ask about it in a chat bot
+
 Answers to Claude's questions
 -----------------------------
 

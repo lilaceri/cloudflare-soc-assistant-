@@ -26,6 +26,12 @@ This backlog delivers the free PoC described in the [high-level design (HLD)](HL
 | **M3. Working assistant** | E6, E9 | Ask "what incidents have happened today?", investigate, and confirm a verdict |
 | **M4. Full demo** | E7, E8, E10 | Memory, connected incidents, and a rehearsed demo |
 
+**Priority from 2026-12-23:** the core path comes first: the model detects incidents, and the analyst can ask a chatbot about them.
+
+1. **Detect:** S3.3 ingest, S3.2 simulator, S4.1 rolling window, S4.4 live scoring, S5.1 incidents, S5.2 queue
+2. **Ask:** S6.1 chat, S6.2 read-only tools, S6.3 today's incidents, S6.4 explanations
+3. **Later:** everything else, including sign-in (S2.2) and the audit log (S2.4)
+
 ## E1. Prove the free platform
 
 **S1.1 Confirm that Llama 3.3 works on the free plan (S)**
