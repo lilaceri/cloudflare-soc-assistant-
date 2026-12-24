@@ -124,7 +124,7 @@ test("an incident lists the chats about it", () => {
 
 test("the page shows the estimated LLM allowance that is left", () => {
   expect(controls(status(true))).toContain("Llama allowance left today: about 42%");
-  expect(controls({ ...status(false), neurons_left: 0 })).toContain("used up until 00:00 UTC");
+  expect(controls({ ...status(false), neurons_left: 0 })).toContain("soon after 00:00 UTC");
   expect(controls({ ...status(false), neurons_left: 30 })).toContain("under 1%");
 });
 

@@ -30,3 +30,14 @@ test("when Cloudflare says that the allowance is used up, nothing is left", asyn
   expect(await noteIfUsedUp(DB, error, noon)).toBe(true);
   expect(await neuronsLeft(DB, noon)).toBe(0);
 });
+
+test("when the LLM answers after a refusal, the refusal no longer counts", async () => {
+  const error = new Error("4006: you have used up your daily free allocation of 10,000 neurons");
+  await addNeurons(DB, 100, noon);
+  await noteIfUsedUp(DB, error, noon);
+  await noteIfUsedUp(DB, error, noon);
+  await addNeurons(DB, 0, noon); // a failed answer used nothing, so it proves nothing
+  expect(await neuronsLeft(DB, noon)).toBe(0);
+  await addNeurons(DB, 50, noon);
+  expect(await neuronsLeft(DB, noon)).toBe(9_850);
+});

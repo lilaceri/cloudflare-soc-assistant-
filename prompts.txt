@@ -131,6 +131,9 @@ Can you add further details in the readme about exactly how the model scores inc
 43. [2026-12-23 23:12]
 finish the quality report and update the screenshot
 
+44. [2026-12-24 00:03]
+the allowance is back
+
 Answers to Claude's questions
 -----------------------------
 

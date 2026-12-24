@@ -18,7 +18,7 @@ It runs on Cloudflare's free plans, and all traffic is made up.
 The demo is shared:
 - Everyone sees the same traffic and incidents, and anyone can start or stop the stream.
 - Everyone can read and continue every chat, so please do not type anything private. Your browser gets a random name, such as "Analyst 4F2A".
-- All visitors share one free daily LLM allowance. If the chat says that it is used up, detection and incidents still work, and it resets at 00:00 UTC.
+- All visitors share one free daily LLM allowance. If the chat says that it is used up, detection and incidents still work, and it comes back soon after 00:00 UTC.
 
 ## What it does
 
@@ -215,7 +215,7 @@ npm run dev:llama
 
 Open http://localhost:8788 and follow the steps under [Try it](#try-it).
 
-**Free allowance:** with `npm run dev:llama` and on a deployed site, chat questions and new explanations use your account's 10,000 free Workers AI neurons a day. In local tests a chat question used 58 to 115. The page shows an estimate of what is left. When the allowance runs out, detection, incidents and evidence keep working, and it resets at 00:00 UTC.
+**Free allowance:** with `npm run dev:llama` and on a deployed site, chat questions and new explanations use your account's 10,000 free Workers AI neurons a day. In local tests a chat question used 58 to 115. The page shows an estimate of what is left. When the allowance runs out, detection, incidents and evidence keep working, and it comes back soon after 00:00 UTC.
 
 ## Deploy your own copy
 

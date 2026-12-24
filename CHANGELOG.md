@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Fixed the estimate of the free LLM allowance: after a refusal it stayed at zero for the whole day, even once Llama answered again. Cloudflare goes on refusing for a while after 00:00 UTC, and the messages now say so.
+
 ## 2026-12-23
 
 - The readme explains step by step how the model scores a client, with a worked example. Added a quality report with results for each scenario and the detection speed (S10.2).

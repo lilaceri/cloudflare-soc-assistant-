@@ -51,7 +51,7 @@ const FREE_NEURONS = 10_000;
 
 /** Says how much of today's free LLM allowance is left. */
 function allowanceText(left: number): string {
-  if (left <= 0) return "Llama's free allowance is used up until 00:00 UTC. Incidents and evidence still work.";
+  if (left <= 0) return "Llama's free allowance is used up. It comes back soon after 00:00 UTC. Incidents and evidence still work.";
   const percent = Math.floor((left / FREE_NEURONS) * 100);
   return `Llama allowance left today: ${percent ? `about ${percent}%` : "under 1%"}`;
 }

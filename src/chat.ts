@@ -123,7 +123,7 @@ export class Chat extends DurableObject<Env> {
       console.error("the assistant failed:", error);
       const used = await noteIfUsedUp(this.env.DB, error);
       const reason = used
-        ? "Today's free LLM allowance is used up. It resets at 00:00 UTC. Incidents and evidence still work."
+        ? "Today's free LLM allowance is used up. It comes back soon after 00:00 UTC. Incidents and evidence still work."
         : "The assistant could not answer. Please ask again.";
       send(JSON.stringify({ error: reason }));
     }
