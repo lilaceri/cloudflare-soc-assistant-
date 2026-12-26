@@ -1,6 +1,6 @@
 # SOC Analyst Assistant
 
-***Disclaimer: this repo is intended as a demonstrative proof-of-concept, due to time constraints the implementation has been completed using Claude and the codebase has not had human review/verfication. Ensure any further development or deployment of this code recieves a full human code-review and security review by a suitably qualified person.***
+***Disclaimer:*** *this repo is intended as a demonstrative proof-of-concept, due to time constraints the implementation has been completed using Claude and the codebase has not had human review/verfication. Ensure any further development or deployment of this code recieves a full human code-review and security review by a suitably qualified person.*
 
 A proof of concept that spots suspicious web traffic as it happens and lets a security analyst ask a chatbot about it. It is made for junior analysts in a security operations centre (SOC), who often have to judge alerts without knowing why they were raised.
 
