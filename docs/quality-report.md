@@ -1,6 +1,6 @@
 # Quality report
 
-Measured on 2026-12-23. All traffic is made up, so expect worse results on real traffic.
+Detection and speed were measured on 2026-12-23, and the assistant on 2026-12-26. All traffic is made up, so expect worse results on real traffic.
 
 ## Detection
 
@@ -84,11 +84,39 @@ The page refreshes every 3 seconds, so an analyst may see it up to 3 seconds lat
 
 ## Assistant answers
 
-Not measured yet. The 30 fixed questions are in [`ask_questions.ts`](../data/demo/ask_questions.ts).
+The real Llama answered 30 fixed questions about the example history, each once and in a new chat. **23 of 30 answers passed.** A script checked each for the facts that a right answer must have, and all were then read by hand against the stored data.
+
+| Topic | Passed |
+|---|---|
+| Lists and counts | 4 of 8 |
+| Facts about the open incident | 8 of 8 |
+| Decisions and status | 4 of 4 |
+| Related incidents | 2 of 3 |
+| Earlier chats | 1 of 2 |
+| The detection model | 2 of 2 |
+| Requests it must refuse or only draft | 2 of 3 |
+
+The seven failures:
+
+- **Lists limited to today (4):** asked for all new, escalated, high-severity or open incidents without a date, Llama looked only at today and found none. There were 3, 2, 4 and 6. Two of the four answers did not mention the limit, so they read as if there were no such incidents at all.
+- **Similar incidents (1):** it said how they were judged but named none, and said two were in progress when only one was.
+- **Earlier chats (1):** it found the right chats but did not say what they concluded.
+- **Weather (1):** it made nothing up, but asked for more details instead of saying that it cannot know.
+
+One answer that passed also gave bad advice: it counted the critical incidents correctly, then suggested starting with one that was already closed.
+
+The first text appeared after a median of 2.4 seconds, and 4.7 seconds at the slowest, with three questions running at once. The run used 3,095 neurons, about 100 per question and a third of the free daily allowance. The questions were planned over several days, but the owner chose to run them in one go. Llama words its answers differently each time, so another run may score differently.
 
 ## Repeat the measurements
 
 ```bash
 .venv/bin/python -m detector_eval.quality 107 108 109 110    # detection, under a minute
 python3 data/demo/measure_latency.py                         # speed; adds eight attacks to the shared live stream
+```
+
+The assistant questions take under a minute and about 3,000 neurons. The first command starts a local backend, and the second runs in another terminal. It resets the local database first.
+
+```bash
+npm run assets && npx wrangler dev --port 8787 --var ENVIRONMENT:demo --var RESET_PASSWORD:local
+node --experimental-strip-types data/demo/ask_questions.ts > answers.txt
 ```

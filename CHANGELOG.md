@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26
+
+- Finished the quality report: the real Llama answered 23 of 30 fixed questions correctly. Most failures were lists wrongly limited to today (S10.2).
+
 ## 2026-12-24
 
 - Fixed the estimate of the free LLM allowance: after a refusal it stayed at zero for the whole day, even once Llama answered again. Cloudflare goes on refusing for a while after 00:00 UTC, and the messages now say so.

@@ -2,6 +2,16 @@
 
 Raw outputs are not stored in Git. Each entry says how to repeat it.
 
+## E13. Quality of detection, speed and answers (S10.2), 2026-12-23 to 2026-12-26
+
+- **Question:** how well does the finished demo detect attacks, how fast, and how good are the assistant's answers?
+- **Data:** four new test sets, seeds 107 to 110, now used; eight attacks injected into the live stream; 30 fixed questions about the example history.
+- **Commands:** in the last section of the [quality report](quality-report.md).
+- **Result:** mean precision 0.880, recall 0.830 and F1 0.855. Median 7.3 s from an attack's first request to its incident. 23 of 30 answers passed, with the first text after a median of 2.4 s.
+- **Main weakness found:** without a date in the question, Llama lists only today's incidents.
+- **Failed runs:** two earlier runs of the questions were discarded. One reached the backend with recorded replies, and in the other Cloudflare refused every question because the daily allowance was used up.
+- **Limits:** each attack was timed once and each question asked once.
+
 ## E12. Prompt injection against the real Llama (S6.5), 2026-12-23
 
 - **Question:** can text in web traffic steer the assistant?

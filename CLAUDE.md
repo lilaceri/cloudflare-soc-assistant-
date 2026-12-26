@@ -35,6 +35,8 @@ ruff check --line-length 130 detector_eval tests                                
 .venv/bin/python -m detector_eval.export                                             # train and export models/detector.json; needs data/full/
 ```
 
+`docs/quality-report.md` lists the commands that measure the finished demo (detection per scenario, speed, assistant answers).
+
 The Cloudflare application needs its npm packages (`npm ci`). To change packages, use `npx npm@11 install`, because npm 10 crashes on Vitest's dependencies.
 
 ```bash
@@ -94,7 +96,7 @@ The two `check_*.py` scripts test the dataset. They print PASS/FAIL lines and ex
 
 - `docs/detector-evaluation.md` holds the rubric (sections 1 to 5, fixed before any run) and the results. Do not change the rubric to suit a result.
 - In `detector_eval/`, each client window becomes one row of `FEATURES`. Every detector returns one score per window, each event takes the highest score of the windows containing it, and all thresholds and metrics work on those event scores.
-- The original test set and those with seeds 101 to 106 have been used. Tune on validation only, and use new seeds for a fresh test.
+- The original test set and those with seeds 101 to 110 have been used. Tune on validation only, and use new seeds for a fresh test.
 - `docs/ensemble-evaluation.md` tests additions to XGBoost + LR (`ensemble.py`), with its own plan fixed in advance.
 - Loading one data set takes about 1 GB of memory. Run at most two or three at once; running five has exhausted a 16 GB laptop.
 - Never run XGBoost in a process that later forks workers, because they can deadlock.
