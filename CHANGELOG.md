@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Added a demo recording to the readme, as an animated image and a video, for when the site is down.
 - Finished the quality report: the real Llama answered 23 of 30 fixed questions correctly. Most failures were lists wrongly limited to today (S10.2).
 
 ## 2026-12-24

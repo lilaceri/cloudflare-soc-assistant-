@@ -149,6 +149,9 @@ i cant remember the password
 49. [2026-12-26 15:48]
 Okay ive reset it
 
+50. [2026-12-26 15:50]
+Please create a demo video to show on the github incase the site is down
+
 Answers to Claude's questions
 -----------------------------
 

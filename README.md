@@ -20,6 +20,14 @@ The demo is shared:
 - Everyone can read and continue every chat, so please do not type anything private. Your browser gets a random name, such as "Analyst 4F2A".
 - All visitors share one free daily LLM allowance. If the chat says that it is used up, detection and incidents still work, and it comes back soon after 00:00 UTC.
 
+## Watch the demo
+
+If the site is down, this 80-second recording shows the same steps. It also plays as a [video that you can pause](docs/demo.mp4).
+
+![Recording: start the traffic, inject an SQL injection, open the incident, ask the assistant about it, and confirm an escalation that it drafted](docs/demo.gif)
+
+It was recorded on a local copy of the app, with the real Llama. An injected attack starts with ordinary browsing, so the 40 seconds before the incident appears are fast-forwarded.
+
 ## What it does
 
 - **Detects attacks live.** Traffic is scored every 5 seconds over the last 60 seconds. On the live site, eight injected attacks were listed as incidents 4 to 11 seconds after their first hostile request.
