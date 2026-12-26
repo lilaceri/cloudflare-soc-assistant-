@@ -22,7 +22,7 @@ The demo is shared:
 
 ## Watch the demo
 
-If the site is down, this 80-second recording shows the same steps. It also plays as a [video that you can pause](docs/demo.mp4).
+If the site is down, this 70-second recording shows the same steps. It also plays as a [video that you can pause](docs/demo.mp4).
 
 ![Recording: start the traffic, inject an SQL injection, open the incident, ask the assistant about it, and confirm an escalation that it drafted](docs/demo.gif)
 
